@@ -1,78 +1,178 @@
 <!DOCTYPE html>
-<html lang="pt-PT">
+<html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Heart Protocol</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>heart.PROTOCOL_v2.0</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;1,500&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0b0b0f;
+      --bg: #07060a;
+      --card: rgba(18, 12, 20, 0.72);
+      --border: rgba(255, 64, 110, 0.28);
       --accent: #ff2a5f;
-      --accent-soft: #ff7597;
-      --text: #f5f5f7;
+      --accent-soft: #ff85a2;
+      --text: #f8f5f7;
+      --muted: #a89ea6;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       min-height: 100dvh;
-      background: radial-gradient(circle at center, #1a0b14 0%, var(--bg) 70%);
+      background:
+        radial-gradient(circle at 50% 25%, rgba(255, 42, 95, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(168, 32, 90, 0.12) 0%, transparent 40%),
+        var(--bg);
       color: var(--text);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: flex-start;
       overflow-x: hidden;
       overflow-y: auto;
-      padding: 24px 16px 48px;
-      gap: 12px;
+      padding: 20px 14px 48px;
+      position: relative;
     }
 
-    .terminal {
-      width: min(720px, 100%);
+    #bgCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .app {
+      position: relative;
+      z-index: 2;
+      width: min(760px, 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Tela Inicial (Terminal) */
+    .terminal-card {
+      margin-top: min(14vh, 110px);
+      width: min(560px, 100%);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55), 0 0 40px rgba(255, 42, 95, 0.1);
+      overflow: hidden;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    .terminal-card.hidden {
+      display: none;
+    }
+
+    .term-header {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 11px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.03);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .dot.r { background: #ff5f56; }
+    .dot.y { background: #ffbd2e; }
+    .dot.g { background: #27c93f; }
+    .term-title { margin-left: 8px; opacity: 0.85; }
+
+    .term-body {
+      padding: 24px 20px 28px;
+      text-align: left;
+      font-size: clamp(0.82rem, 2.3vw, 0.94rem);
+      line-height: 1.7;
+    }
+
+    .log-line {
+      min-height: 1.5em;
+      color: #d8ced4;
+    }
+
+    .log-line.accent { color: var(--accent-soft); font-weight: 600; }
+    .log-line.ok { color: #7dffb3; }
+
+    .progress-wrap {
+      margin: 18px 0 22px;
+      height: 6px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-soft));
+      box-shadow: 0 0 12px var(--accent);
+      transition: width 0.25s ease;
+    }
+
+    .center-btn {
       text-align: center;
-      margin-top: 18vh;
-    }
-
-    .status {
-      color: var(--accent-soft);
-      font-size: clamp(0.9rem, 2.2vw, 1.15rem);
-      margin-bottom: 10px;
-      letter-spacing: 0.04em;
-    }
-
-    .sub {
-      color: #a1a1aa;
-      font-size: 0.9rem;
-      margin-bottom: 28px;
+      min-height: 52px;
     }
 
     button {
-      background: var(--accent);
+      background: linear-gradient(135deg, var(--accent), #e0164b);
       color: #fff;
       border: none;
-      padding: 13px 26px;
+      padding: 13px 28px;
       font-family: inherit;
-      font-size: 0.95rem;
+      font-size: 0.9rem;
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      border-radius: 6px;
+      border-radius: 999px;
       cursor: pointer;
-      box-shadow: 0 0 24px rgba(255, 42, 95, 0.45);
-      transition: transform 0.15s ease, filter 0.15s ease;
+      box-shadow: 0 0 26px rgba(255, 42, 95, 0.45);
+      transition: transform 0.16s ease, filter 0.16s ease, box-shadow 0.16s ease;
     }
 
-    button:hover { transform: scale(1.04); filter: brightness(1.08); }
+    button:hover {
+      transform: translateY(-1px) scale(1.03);
+      filter: brightness(1.08);
+      box-shadow: 0 0 34px rgba(255, 42, 95, 0.65);
+    }
 
+    button:active { transform: scale(0.98); }
+
+    #decryptBtn {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    #decryptBtn.ready {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    /* Coração */
     .stage {
       display: none;
       position: relative;
-      width: min(460px, 92vw);
-      height: min(330px, 44dvh);
+      width: min(460px, 94vw);
+      height: min(350px, 46dvh);
       flex-shrink: 0;
-      margin: 0 auto;
+      margin: 4px auto 0;
     }
 
     .stage.active { display: block; }
@@ -80,32 +180,49 @@
     .word {
       position: absolute;
       transform: translate(-50%, -50%);
-      font-size: clamp(9px, 1.8vw, 13px);
+      font-size: clamp(8.5px, 1.8vw, 12.5px);
       font-weight: 700;
       white-space: nowrap;
       color: var(--accent);
-      text-shadow: 0 0 10px rgba(255, 42, 95, 0.65);
+      text-shadow: 0 0 10px rgba(255, 42, 95, 0.72);
       opacity: 0;
-      animation: popIn 0.45s ease forwards, pulse 2.2s ease-in-out infinite;
+      animation: popIn 0.45s ease forwards, pulse 2.4s ease-in-out infinite;
     }
 
-    .question-box {
+    /* Mensagem + Pedido */
+    .proposal-card {
       display: none;
+      width: min(560px, 100%);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px 20px 26px;
       text-align: center;
-      margin-top: 6px;
-      animation: fadeUp 0.5s ease forwards;
-      position: relative;
-      z-index: 20;
-      width: 100%;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5), 0 0 36px rgba(255, 42, 95, 0.14);
+      margin-top: 8px;
+      animation: fadeUp 0.6s ease forwards;
     }
 
-    .question-box.active { display: block; }
+    .proposal-card.active { display: block; }
 
-    .question-box h2 {
-      font-size: clamp(1.2rem, 4vw, 1.7rem);
+    .love-letter {
+      font-family: "Playfair Display", Georgia, serif;
+      font-style: italic;
+      font-size: clamp(1rem, 2.8vw, 1.2rem);
+      color: #f4e8ed;
+      line-height: 1.55;
+      min-height: 3.1em;
+      margin-bottom: 18px;
+    }
+
+    .question-title {
+      font-size: clamp(1.2rem, 4vw, 1.75rem);
+      font-weight: 700;
       color: #fff;
-      text-shadow: 0 0 16px rgba(255, 42, 95, 0.7);
-      margin-bottom: 16px;
+      text-shadow: 0 0 18px rgba(255, 42, 95, 0.75);
+      margin-bottom: 20px;
     }
 
     .actions {
@@ -113,87 +230,168 @@
       gap: 14px;
       justify-content: center;
       align-items: center;
-      min-height: 54px;
+      flex-wrap: wrap;
+      min-height: 52px;
     }
 
     #noBtn {
-      background: #27272a;
-      color: #d4d4d8;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #d6ccd2;
       box-shadow: none;
     }
 
+    /* Tela final */
     .final-msg {
       display: none;
+      width: min(560px, 100%);
+      background: var(--card);
+      border: 1px solid rgba(125, 255, 179, 0.35);
+      border-radius: 16px;
+      padding: 26px 20px;
       text-align: center;
+      backdrop-filter: blur(14px);
       margin-top: 10px;
-      animation: fadeUp 0.5s ease forwards;
-      z-index: 20;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5), 0 0 40px rgba(255, 42, 95, 0.22);
+      animation: fadeUp 0.6s ease forwards;
     }
 
     .final-msg.active { display: block; }
 
     .final-msg h2 {
       color: var(--accent-soft);
-      font-size: clamp(1.25rem, 4vw, 1.75rem);
-      text-shadow: 0 0 18px rgba(255, 42, 95, 0.75);
-      margin-bottom: 8px;
+      font-size: clamp(1.25rem, 4vw, 1.8rem);
+      text-shadow: 0 0 20px rgba(255, 42, 95, 0.75);
+      margin-bottom: 10px;
     }
 
     .final-msg p {
-      color: #e4e4e7;
+      color: #f0e6ec;
       font-size: 0.95rem;
+      line-height: 1.6;
     }
 
     @keyframes popIn {
-      from { opacity: 0; transform: translate(-50%, -50%) scale(0.4); }
+      from { opacity: 0; transform: translate(-50%, -50%) scale(0.35); }
       to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
     }
 
     @keyframes pulse {
       0%, 100% { filter: brightness(1); }
-      50%      { filter: brightness(1.35); }
+      50%      { filter: brightness(1.38); }
     }
 
     @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(12px); }
+      from { opacity: 0; transform: translateY(14px); }
       to   { opacity: 1; transform: translateY(0); }
     }
   </style>
 </head>
 <body>
-  <div class="terminal" id="intro">
-    <div class="status">[system] Initializing heart.PROTOCOL_v2.0...</div>
-    <div class="sub">&gt; Uma mensagem criptografada foi encontrada para você.</div>
-    <button id="decryptBtn">Descriptografar</button>
-  </div>
+  <canvas id="bgCanvas"></canvas>
 
-  <div class="stage" id="stage" aria-label="Coração formado por mensagens"></div>
+  <div class="app">
+    <div class="terminal-card" id="intro">
+      <div class="term-header">
+        <span class="dot r"></span>
+        <span class="dot y"></span>
+        <span class="dot g"></span>
+        <span class="term-title">heart.PROTOCOL_v2.0 — secure shell</span>
+      </div>
+      <div class="term-body">
+        <div id="logs"></div>
+        <div class="progress-wrap">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <div class="center-btn">
+          <button id="decryptBtn">Descriptografar Mensagem</button>
+        </div>
+      </div>
+    </div>
 
-  <div class="question-box" id="questionBox">
-    <h2>Quer namorar comigo?</h2>
-    <div class="actions">
-      <button id="yesBtn">Sim</button>
-      <button id="noBtn">Não</button>
+    <div class="stage" id="stage" aria-label="Coração formado por mensagens"></div>
+
+    <div class="proposal-card" id="proposalCard">
+      <div class="love-letter" id="loveLetter"></div>
+      <h2 class="question-title" id="questionTitle"></h2>
+      <div class="actions" id="actionsBox" style="opacity:0; transition: opacity 0.5s ease;">
+        <button id="yesBtn">Sim, eu aceito! ❤️</button>
+        <button id="noBtn">Não</button>
+      </div>
+    </div>
+
+    <div class="final-msg" id="finalMsg">
+      <h2 id="finalTitle"></h2>
+      <p id="finalSubtitle"></p>
     </div>
   </div>
 
-  <div class="final-msg" id="finalMsg">
-    <h2>[status] Pedido aceito ❤️</h2>
-    <p>&gt; Melhor atualização do sistema até hoje. Eu te amo!</p>
-  </div>
-
   <script>
-    const PHRASE = "Eu te amo";
-    const TOTAL_POINTS = 180;
+    // ✨ PERSONALIZE AQUI ✨
+    const CONFIG = {
+      heartPhrase: "Eu te amo",
+      letter: "Entre todas as linhas de código e todos os momentos do meu dia, você sempre é a minha parte favorita.",
+      question: "Quer namorar comigo?",
+      finalTitle: "[status] Pedido aceito ❤️",
+      finalSubtitle: "A partir de agora, o meu coração roda 100% dedicado a você. Obrigado por existir na minha vida!",
+      noButtonTexts: ["Não", "Tem certeza?", "Pensa bem...", "Tenta de novo", "Impossível!"]
+    };
 
-    const btn = document.getElementById("decryptBtn");
+    const bootLines = [
+      { text: "[system] Inicializando heart.PROTOCOL_v2.0...", cls: "accent", pct: 20 },
+      { text: "> Escaneando memórias e sorrisos...", cls: "", pct: 48 },
+      { text: "> Chave criptográfica encontrada: você.", cls: "", pct: 76 },
+      { text: "[ok] Pacote pronto para leitura.", cls: "ok", pct: 100 }
+    ];
+
+    const logsEl = document.getElementById("logs");
+    const progressBar = document.getElementById("progressBar");
+    const decryptBtn = document.getElementById("decryptBtn");
     const intro = document.getElementById("intro");
     const stage = document.getElementById("stage");
-    const questionBox = document.getElementById("questionBox");
+    const proposalCard = document.getElementById("proposalCard");
+    const loveLetter = document.getElementById("loveLetter");
+    const questionTitle = document.getElementById("questionTitle");
+    const actionsBox = document.getElementById("actionsBox");
     const yesBtn = document.getElementById("yesBtn");
     const noBtn = document.getElementById("noBtn");
     const finalMsg = document.getElementById("finalMsg");
+    const finalTitle = document.getElementById("finalTitle");
+    const finalSubtitle = document.getElementById("finalSubtitle");
 
+    // Sequência inicial do terminal
+    function runBootSequence() {
+      bootLines.forEach((line, idx) => {
+        setTimeout(() => {
+          const div = document.createElement("div");
+          div.className = `log-line ${line.cls}`;
+          div.textContent = line.text;
+          logsEl.appendChild(div);
+          progressBar.style.width = `${line.pct}%`;
+
+          if (idx === bootLines.length - 1) {
+            setTimeout(() => decryptBtn.classList.add("ready"), 350);
+          }
+        }, 420 * (idx + 1));
+      });
+    }
+    runBootSequence();
+
+    // Efeito de digitação (typewriter)
+    function typeText(el, text, speed = 34, done) {
+      el.textContent = "";
+      let i = 0;
+      const timer = setInterval(() => {
+        el.textContent += text[i];
+        i++;
+        if (i >= text.length) {
+          clearInterval(timer);
+          if (done) done();
+        }
+      }, speed);
+    }
+
+    // Equação do coração
     function heartPoint(t) {
       const x = 16 * Math.pow(Math.sin(t), 3);
       const y = -(
@@ -205,46 +403,56 @@
       return { x, y };
     }
 
-    btn.addEventListener("click", () => {
-      intro.style.display = "none";
+    decryptBtn.addEventListener("click", () => {
+      intro.classList.add("hidden");
       stage.innerHTML = "";
       stage.classList.add("active");
-      questionBox.classList.remove("active");
-      finalMsg.classList.remove("active");
 
       const rect = stage.getBoundingClientRect();
       const cx = rect.width / 2;
       const cy = rect.height / 2;
       const scale = Math.min(rect.width / 36, rect.height / 32);
+      const TOTAL_POINTS = 210;
 
       for (let i = 0; i < TOTAL_POINTS; i++) {
         const t = Math.random() * Math.PI * 2;
-        const r = i < TOTAL_POINTS * 0.48 ? 1 : Math.sqrt(Math.random());
+        const r = i < TOTAL_POINTS * 0.5 ? 1 : Math.sqrt(Math.random());
         const pt = heartPoint(t);
 
         const el = document.createElement("span");
         el.className = "word";
-        el.textContent = PHRASE;
+        el.textContent = CONFIG.heartPhrase;
         el.style.left = `${cx + pt.x * scale * r}px`;
         el.style.top = `${cy + pt.y * scale * r}px`;
-        el.style.animationDelay = `${i * 8}ms, ${i * 8 + 450}ms`;
+        el.style.animationDelay = `${i * 9}ms, ${i * 9 + 450}ms`;
         stage.appendChild(el);
       }
 
       setTimeout(() => {
-        questionBox.classList.add("active");
-        questionBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      }, 900);
+        proposalCard.classList.add("active");
+        proposalCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+        typeText(loveLetter, CONFIG.letter, 28, () => {
+          typeText(questionTitle, CONFIG.question, 42, () => {
+            actionsBox.style.opacity = "1";
+          });
+        });
+      }, 1300);
     });
 
+    // Botão "Não" fujão
+    let noCount = 0;
     function moveNoButton() {
-      const maxX = window.innerWidth - noBtn.offsetWidth - 24;
-      const maxY = window.innerHeight - noBtn.offsetHeight - 24;
-      const randomX = Math.max(12, Math.floor(Math.random() * maxX));
-      const randomY = Math.max(12, Math.floor(Math.random() * maxY));
+      noCount++;
+      noBtn.textContent = CONFIG.noButtonTexts[noCount % CONFIG.noButtonTexts.length];
+      const maxX = window.innerWidth - noBtn.offsetWidth - 20;
+      const maxY = window.innerHeight - noBtn.offsetHeight - 20;
+      const x = Math.max(12, Math.floor(Math.random() * maxX));
+      const y = Math.max(12, Math.floor(Math.random() * maxY));
       noBtn.style.position = "fixed";
-      noBtn.style.left = `${randomX}px`;
-      noBtn.style.top = `${randomY}px`;
+      noBtn.style.zIndex = "50";
+      noBtn.style.left = `${x}px`;
+      noBtn.style.top = `${y}px`;
     }
 
     noBtn.addEventListener("mouseenter", moveNoButton);
@@ -253,11 +461,80 @@
       moveNoButton();
     }, { passive: false });
 
+    // Celebração quando ela clica em "Sim"
     yesBtn.addEventListener("click", () => {
-      questionBox.classList.remove("active");
+      proposalCard.classList.remove("active");
       noBtn.style.display = "none";
+      finalTitle.textContent = CONFIG.finalTitle;
+      finalSubtitle.textContent = CONFIG.finalSubtitle;
       finalMsg.classList.add("active");
+      spawnHeartBurst();
     });
+
+    // Canvas de partículas no fundo + chuva de corações
+    const canvas = document.getElementById("bgCanvas");
+    const ctx = canvas.getContext("2d");
+    let particles = [];
+    let hearts = [];
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    for (let i = 0; i < 45; i++) {
+      particles.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.8 + 0.6,
+        vy: Math.random() * 0.35 + 0.12,
+        a: Math.random() * 0.5 + 0.15
+      });
+    }
+
+    function spawnHeartBurst() {
+      for (let i = 0; i < 55; i++) {
+        hearts.push({
+          x: Math.random() * canvas.width,
+          y: -20 - Math.random() * 200,
+          size: Math.random() * 14 + 12,
+          vy: Math.random() * 2.4 + 1.6,
+          vx: (Math.random() - 0.5) * 1.4,
+          rot: Math.random() * 0.6 - 0.3,
+          char: Math.random() > 0.3 ? "❤️" : "✨"
+        });
+      }
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for (const p of particles) {
+        p.y += p.vy;
+        if (p.y > canvas.height) {
+          p.y = -4;
+          p.x = Math.random() * canvas.width;
+        }
+        ctx.fillStyle = `rgba(255, 133, 162, ${p.a})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      for (let i = hearts.length - 1; i >= 0; i--) {
+        const h = hearts[i];
+        h.x += h.vx;
+        h.y += h.vy;
+        ctx.font = `${h.size}px serif`;
+        ctx.fillText(h.char, h.x, h.y);
+        if (h.y > canvas.height + 40) hearts.splice(i, 1);
+      }
+
+      requestAnimationFrame(animate);
+    }
+    animate();
   </script>
 </body>
 </html>
