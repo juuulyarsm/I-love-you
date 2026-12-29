@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Heart Protocol</title>
+  <style>
+    :root {
+      --bg: #0b0b0f;
+      --accent: #ff2a5f;
+      --accent-soft: #ff7597;
+      --text: #f5f5f7;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at center, #1a0b14 0%, var(--bg) 70%);
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      padding: 24px;
+    }
+
+    .terminal {
+      width: min(720px, 100%);
+      text-align: center;
+    }
+
+    .status {
+      color: var(--accent-soft);
+      font-size: clamp(0.9rem, 2.2vw, 1.15rem);
+      margin-bottom: 10px;
+      letter-spacing: 0.04em;
+    }
+
+    .sub {
+      color: #a1a1aa;
+      font-size: 0.9rem;
+      margin-bottom: 28px;
+    }
+
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 14px 28px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border-radius: 6px;
+      cursor: pointer;
+      box-shadow: 0 0 24px rgba(255, 42, 95, 0.45);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    button:hover { transform: scale(1.04); filter: brightness(1.08); }
+
+    .stage {
+      display: none;
+      position: relative;
+      width: min(560px, 92vw);
+      height: min(520px, 75vh);
+      margin: 0 auto;
+    }
+
+    .stage.active { display: block; }
+
+    .word {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      font-size: clamp(10px, 1.9vw, 15px);
+      font-weight: 700;
+      white-space: nowrap;
+      color: var(--accent);
+      text-shadow: 0 0 10px rgba(255, 42, 95, 0.65);
+      opacity: 0;
+      animation: popIn 0.45s ease forwards, pulse 2.2s ease-in-out infinite;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translate(-50%, -50%) scale(0.4); }
+      to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { filter: brightness(1); }
+      50%      { filter: brightness(1.35); }
+    }
+  </style>
+</head>
+<body>
+  <div class="terminal" id="intro">
+    <div class="status">[system] Initializing heart.PROTOCOL_v2.0...</div>
+    <div class="sub">&gt; One encrypted package found for you.</div>
+    <button id="decryptBtn">Decrypt Message</button>
+  </div>
+
+  <div class="stage" id="stage" aria-label="Coração formado por mensagens"></div>
+
+  <script>
+    const PHRASE = "Amo-te"; // Troca aqui para a frase que preferires
+    const TOTAL_POINTS = 260;
+
+    const btn = document.getElementById("decryptBtn");
+    const intro = document.getElementById("intro");
+    const stage = document.getElementById("stage");
+
+    function heartPoint(t) {
+      const x = 16 * Math.pow(Math.sin(t), 3);
+      const y = -(
+        13 * Math.cos(t) -
+        5 * Math.cos(2 * t) -
+        2 * Math.cos(3 * t) -
+        Math.cos(4 * t)
+      );
+      return { x, y };
+    }
+
+    btn.addEventListener("click", () => {
+      intro.style.display = "none";
+      stage.classList.add("active");
+
+      const rect = stage.getBoundingClientRect();
+      const cx = rect.width / 2;
+      const cy = rect.height / 2;
+      const scale = Math.min(rect.width, rect.height) / 36;
+
+      for (let i = 0; i < TOTAL_POINTS; i++) {
+        // Mistura contorno e preenchimento suave do coração
+        const t = Math.random() * Math.PI * 2;
+        const r = i < TOTAL_POINTS * 0.45 ? 1 : Math.sqrt(Math.random());
+        const pt = heartPoint(t);
+
+        const el = document.createElement("span");
+        el.className = "word";
+        el.textContent = PHRASE;
+        el.style.left = `${cx + pt.x * scale * r}px`;
+        el.style.top = `${cy + pt.y * scale * r}px`;
+        el.style.animationDelay = `${i * 12}ms, ${i * 12 + 450}ms`;
+        stage.appendChild(el);
+      }
+    });
+  </script>
+</body>
+</html>
