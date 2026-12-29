@@ -10,13 +10,13 @@
   <style>
     :root {
       --bg: #050408;
-      --panel: rgba(16, 11, 20, 0.78);
-      --line: rgba(255, 56, 108, 0.28);
+      --panel: rgba(18, 12, 23, 0.84);
+      --line: rgba(255, 68, 122, 0.3);
       --accent: #ff2a5f;
-      --accent-2: #ff94b0;
-      --gold: #ffd1dc;
+      --accent-2: #ff9bb6;
+      --gold: #ffe0e8;
       --text: #f7f2f5;
-      --muted: #a699a3;
+      --muted: #b0a2ac;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -31,12 +31,12 @@
 
     body {
       background:
-        radial-gradient(circle at 50% 18%, rgba(255, 42, 95, 0.18), transparent 46%),
-        radial-gradient(circle at 15% 85%, rgba(120, 24, 88, 0.16), transparent 42%),
+        radial-gradient(circle at 50% 16%, rgba(255, 42, 95, 0.2), transparent 48%),
+        radial-gradient(circle at 18% 84%, rgba(145, 28, 98, 0.16), transparent 45%),
         var(--bg);
       display: flex;
       justify-content: center;
-      padding: 18px 14px 64px;
+      padding: 64px 14px 72px;
       position: relative;
     }
 
@@ -56,12 +56,12 @@
       pointer-events: none;
       background: repeating-linear-gradient(
         to bottom,
-        rgba(255, 255, 255, 0.025) 0px,
-        rgba(255, 255, 255, 0.025) 1px,
+        rgba(255, 255, 255, 0.022) 0px,
+        rgba(255, 255, 255, 0.022) 1px,
         transparent 1px,
         transparent 3px
       );
-      opacity: 0.45;
+      opacity: 0.38;
     }
 
     .vignette {
@@ -83,10 +83,10 @@
     }
 
     .hud-pill {
-      background: rgba(18, 13, 22, 0.88);
+      background: rgba(18, 13, 22, 0.9);
       border: 1px solid var(--line);
       color: var(--accent-2);
-      padding: 8px 12px;
+      padding: 8px 13px;
       border-radius: 999px;
       font-size: 0.72rem;
       letter-spacing: 0.06em;
@@ -101,18 +101,24 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 16px;
+      gap: 18px;
     }
 
     .card {
       width: 100%;
       background: var(--panel);
       border: 1px solid var(--line);
-      border-radius: 18px;
+      border-radius: 20px;
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65), 0 0 40px rgba(255, 42, 95, 0.12);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65), 0 0 42px rgba(255, 42, 95, 0.13);
       overflow: hidden;
+      animation: cardIn 0.45s ease;
+    }
+
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .topbar {
@@ -137,12 +143,11 @@
     .boot-log {
       font-size: clamp(0.8rem, 2.3vw, 0.92rem);
       line-height: 1.75;
-      min-height: 120px;
+      min-height: 110px;
     }
 
     .boot-log .accent { color: var(--accent-2); }
     .boot-log .ok { color: #7dffb3; }
-    .boot-log .warn { color: #ffd166; }
 
     .meter {
       margin: 18px 0 22px;
@@ -155,7 +160,7 @@
     .meter > div {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, #ff1e56, #ff85a2, #ffd1dc);
+      background: linear-gradient(90deg, #ff1e56, #ff85a2, #ffe0e8);
       box-shadow: 0 0 16px var(--accent);
       transition: width 0.3s ease;
     }
@@ -183,8 +188,8 @@
 
     .btn-ghost {
       background: rgba(255, 255, 255, 0.06);
-      color: #dcd2d9;
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #e4d9e1;
+      border: 1px solid rgba(255, 255, 255, 0.18);
       padding: 13px 24px;
       border-radius: 999px;
       font-family: inherit;
@@ -198,7 +203,7 @@
     .heart-box {
       position: relative;
       width: 100%;
-      padding: 14px 12px 18px;
+      padding: 16px 12px 22px;
       text-align: center;
     }
 
@@ -212,32 +217,10 @@
     .dedication {
       font-family: "Playfair Display", Georgia, serif;
       font-style: italic;
-      font-size: clamp(1.05rem, 3vw, 1.35rem);
+      font-size: clamp(1.08rem, 3vw, 1.38rem);
       color: var(--gold);
-      margin-top: 4px;
+      margin-top: 6px;
       text-shadow: 0 0 18px rgba(255, 42, 95, 0.45);
-    }
-
-    .track-badge {
-      margin-top: 10px;
-      font-size: 0.74rem;
-      color: var(--accent-2);
-      display: flex;
-      gap: 8px;
-      justify-content: center;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-
-    .track-retry {
-      background: rgba(255, 42, 95, 0.16);
-      border: 1px solid var(--line);
-      color: #fff;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-family: inherit;
-      font-size: 0.7rem;
-      cursor: pointer;
     }
 
     .memories-grid {
@@ -263,36 +246,64 @@
       background: rgba(255, 42, 95, 0.08);
     }
 
-    .mem-card.opened { border-color: rgba(125, 255, 179, 0.4); }
+    .mem-card.opened { border-color: rgba(125, 255, 179, 0.42); }
     .mem-tag { font-size: 0.7rem; color: var(--accent-2); letter-spacing: 0.08em; margin-bottom: 6px; }
     .mem-title { font-size: 0.88rem; font-weight: 700; margin-bottom: 6px; }
-    .mem-text { font-size: 0.8rem; color: #d8cdd4; line-height: 1.55; display: none; }
+    .mem-text { font-size: 0.8rem; color: #dfd4dc; line-height: 1.55; display: none; }
     .mem-card.opened .mem-text { display: block; }
     .mem-hint { font-size: 0.72rem; color: var(--muted); }
     .mem-card.opened .mem-hint { display: none; }
 
-    .proposal-wrap { text-align: center; padding: 28px 20px; }
-    .eyebrow { font-size: 0.74rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent-2); margin-bottom: 10px; }
-    .proposal-q {
-      font-family: "Playfair Display", Georgia, serif;
-      font-size: clamp(1.7rem, 5.5vw, 2.6rem);
-      line-height: 1.2;
-      margin-bottom: 22px;
-      text-shadow: 0 0 24px rgba(255, 42, 95, 0.55);
+    .proposal-wrap {
+      text-align: center;
+      padding: 36px 24px 34px;
+      background: radial-gradient(circle at 50% 0%, rgba(255, 42, 95, 0.16), transparent 65%);
     }
 
-    .actions { display: flex; gap: 14px; justify-content: center; align-items: center; flex-wrap: wrap; min-height: 56px; }
+    .eyebrow {
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent-2);
+      margin-bottom: 12px;
+    }
+
+    .proposal-q {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: clamp(1.85rem, 5.8vw, 2.8rem);
+      line-height: 1.18;
+      margin-bottom: 12px;
+      color: var(--gold);
+      text-shadow: 0 0 26px rgba(255, 42, 95, 0.55);
+    }
+
+    .proposal-sub {
+      font-size: 0.84rem;
+      color: var(--muted);
+      max-width: 440px;
+      margin: 0 auto 26px;
+      line-height: 1.6;
+    }
+
+    .actions {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      min-height: 56px;
+    }
 
     .cert {
       text-align: center;
-      padding: 28px 22px;
-      border: 1px dashed rgba(255, 148, 176, 0.55);
-      border-radius: 14px;
-      background: rgba(255, 42, 95, 0.06);
+      padding: 30px 22px;
+      border: 1px dashed rgba(255, 155, 182, 0.6);
+      border-radius: 16px;
+      background: rgba(255, 42, 95, 0.08);
     }
 
     .cert-code { font-size: 0.75rem; color: #7dffb3; letter-spacing: 0.12em; margin-bottom: 10px; }
-    .cert h2 { font-family: "Playfair Display", Georgia, serif; font-size: clamp(1.5rem, 4.5vw, 2.2rem); margin-bottom: 10px; }
+    .cert h2 { font-family: "Playfair Display", Georgia, serif; font-size: clamp(1.55rem, 4.5vw, 2.25rem); margin-bottom: 10px; color: var(--gold); }
     .cert p { color: #efe5ec; font-size: 0.92rem; line-height: 1.65; max-width: 500px; margin: 0 auto 18px; }
 
     .glitch { animation: glitchAnim 0.35s ease; }
@@ -305,14 +316,12 @@
   </style>
 </head>
 <body>
-  <audio id="bgMusic" loop preload="auto" playsinline></audio>
-
   <canvas id="fxCanvas"></canvas>
   <div class="scanlines"></div>
   <div class="vignette"></div>
 
   <div class="hud-controls">
-    <button class="hud-pill" id="audioToggle" type="button">MÚSICA: OFF</button>
+    <button class="hud-pill" id="sfxToggle" type="button">SFX: OFF</button>
   </div>
 
   <main class="wrap">
@@ -340,10 +349,6 @@
       <div class="heart-box">
         <canvas id="heartCanvas"></canvas>
         <div class="dedication" id="dedicationText"></div>
-        <div class="track-badge">
-          <span id="trackStatus">♪ Ter o coração no chão — ANAVITÓRIA</span>
-          <button class="track-retry hidden" id="retryMusicBtn" type="button">Tocar música</button>
-        </div>
       </div>
     </section>
 
@@ -354,7 +359,7 @@
       </div>
       <div class="body-pad">
         <p style="font-size:0.84rem; color:var(--muted); margin-bottom:10px;">
-          Toque nos 3 arquivos antes do pedido final:
+          Toca nos 3 ficheiros antes do pedido final:
         </p>
         <div class="memories-grid" id="memoriesGrid"></div>
         <div style="text-align:center; margin-top:20px;">
@@ -365,10 +370,11 @@
 
     <section class="card hidden" id="proposalCard">
       <div class="proposal-wrap">
-        <div class="eyebrow">Transmissão concluída</div>
+        <div class="eyebrow">♥ transmissão concluída ♥</div>
         <h1 class="proposal-q" id="proposalQuestion"></h1>
+        <p class="proposal-sub" id="proposalSub"></p>
         <div class="actions" id="actionsRow">
-          <button class="btn-primary" id="yesBtn">Sim, eu aceito ❤️</button>
+          <button class="btn-primary" id="yesBtn">Sim, aceito ❤️</button>
           <button class="btn-ghost" id="noBtn">Não</button>
         </div>
       </div>
@@ -377,10 +383,10 @@
     <section class="card hidden" id="certCard">
       <div class="body-pad">
         <div class="cert">
-          <div class="cert-code" id="certCode">REGISTRO #LOVE-2026 // CONFIRMADO</div>
+          <div class="cert-code" id="certCode">REGISTO #LOVE-2026 // CONFIRMADO</div>
           <h2 id="certTitle"></h2>
           <p id="certBody"></p>
-          <button class="btn-ghost" id="copyCertBtn">Copiar comprovante</button>
+          <button class="btn-ghost" id="copyCertBtn">Copiar comprovativo</button>
           <div id="copyFeedback" style="font-size:0.78rem; color:#7dffb3; margin-top:10px;"></div>
         </div>
       </div>
@@ -389,111 +395,81 @@
 
   <script>
     const CONFIG = {
-      herName: "meu amor",
-      heartWord: "EU TE AMO",
-      dedication: "Para você — o único bug que eu nunca quis corrigir.",
-      question: "Quer namorar comigo?",
-      musicCandidates: [
-        "./musica.mp3",
-        "./ANAVIT%C3%93RIA%20-%20Ter%20o%20cora%C3%A7%C3%A3o%20no%20ch%C3%A3o%20-%20ANAVIT%C3%93RIA.mp3",
-        "./ANAVITO%CC%81RIA%20-%20Ter%20o%20corac%CC%A7a%CC%83o%20no%20cha%CC%83o%20-%20ANAVITO%CC%81RIA.mp3"
-      ],
+      herName: "Júlia",
+      heartWord: "AMO-TE",
+      dedication: "Para ti — o único bug que eu nunca quis corrigir.",
+      question: "Queres namorar comigo?",
+      proposalSub: "Sem música de fundo, só a certeza de que eu quero dividir os próximos capítulos contigo.",
       memories: [
         {
           tag: "ARQUIVO 01",
           title: "O que eu mais admiro",
-          text: "O jeito como você transforma um dia comum em algo que eu quero guardar para sempre."
+          text: "A forma como transformas um dia comum numa memória que eu quero guardar para sempre."
         },
         {
           tag: "ARQUIVO 02",
-          title: "Nosso futuro",
-          text: "Mais cafés, mais conversas de madrugada, mais risadas sem motivo e sempre do seu lado."
+          title: "O nosso futuro",
+          text: "Mais cafés, mais conversas de madrugada, mais risos sem motivo e sempre ao teu lado."
         },
         {
           tag: "ARQUIVO 03",
           title: "A verdade",
-          text: "Eu não fiz esse site por código — fiz porque você merece sentir o quanto é importante."
+          text: "Não fiz este site por código — fiz porque mereces sentir o quão importante és."
         }
       ],
       noTaunts: ["Não", "Erro 404: opção inválida", "Tenta de novo", "Sistema recusou", "Quase!"],
       certTitle: "Oficialmente namorados.",
-      certBody: "Pedido aceito com sucesso. A partir de agora, todas as rotas levam a você."
+      certBody: "Pedido aceite com sucesso. A partir de agora, todas as rotas levam até ti."
     };
 
     const clockEl = document.getElementById("clock");
-    setInterval(() => { clockEl.textContent = new Date().toLocaleTimeString("pt-BR"); }, 1000);
+    setInterval(() => { clockEl.textContent = new Date().toLocaleTimeString("pt-PT"); }, 1000);
 
-    // Áudio principal com troca automática de candidatos
-    const bgMusic = document.getElementById("bgMusic");
-    const audioToggle = document.getElementById("audioToggle");
-    const trackStatus = document.getElementById("trackStatus");
-    const retryMusicBtn = document.getElementById("retryMusicBtn");
+    // Efeitos sonoros leves (opcional, sem MP3)
+    let audioCtx = null;
+    let sfxOn = false;
+    const sfxToggle = document.getElementById("sfxToggle");
 
-    let candidateIdx = 0;
-    let musicPlaying = false;
-    let audioReady = false;
-
-    function loadCandidate(index) {
-      if (index >= CONFIG.musicCandidates.length) {
-        audioReady = false;
-        trackStatus.textContent = "♪ MP3 não encontrado na raiz (verifique o nome no GitHub)";
-        retryMusicBtn.classList.add("hidden");
-        return;
+    function ensureAudio() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new Ctx();
       }
-      candidateIdx = index;
-      bgMusic.src = CONFIG.musicCandidates[candidateIdx];
-      bgMusic.load();
+      if (audioCtx.state === "suspended") audioCtx.resume();
     }
 
-    bgMusic.addEventListener("canplay", () => {
-      audioReady = true;
-    });
-
-    bgMusic.addEventListener("error", () => {
-      loadCandidate(candidateIdx + 1);
-    });
-
-    async function playBackgroundMusic(targetVolume = 0.55) {
-      bgMusic.muted = false;
-      bgMusic.volume = targetVolume;
-      try {
-        await bgMusic.play();
-        musicPlaying = true;
-        audioToggle.textContent = "MÚSICA: ON";
-        trackStatus.textContent = "♪ Tocando: Ter o coração no chão — ANAVITÓRIA";
-        retryMusicBtn.classList.add("hidden");
-      } catch {
-        musicPlaying = false;
-        audioToggle.textContent = "MÚSICA: OFF";
-        trackStatus.textContent = "♪ Toque para liberar o áudio no navegador";
-        retryMusicBtn.classList.remove("hidden");
-      }
+    function playTone(freq = 520, duration = 0.08, type = "sine", gainVal = 0.03) {
+      if (!sfxOn) return;
+      ensureAudio();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+      osc.connect(gain).connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
     }
 
-    function pauseBackgroundMusic() {
-      bgMusic.pause();
-      musicPlaying = false;
-      audioToggle.textContent = "MÚSICA: OFF";
+    function playChord() {
+      if (!sfxOn) return;
+      [261.63, 329.63, 392.0, 523.25].forEach((f, idx) => {
+        setTimeout(() => playTone(f, 0.85, "triangle", 0.035), idx * 70);
+      });
     }
 
-    audioToggle.addEventListener("click", () => {
-      if (musicPlaying) pauseBackgroundMusic();
-      else playBackgroundMusic(0.55);
+    sfxToggle.addEventListener("click", () => {
+      sfxOn = !sfxOn;
+      sfxToggle.textContent = sfxOn ? "SFX: ON" : "SFX: OFF";
+      if (sfxOn) playTone(660, 0.12, "sine", 0.035);
     });
-
-    retryMusicBtn.addEventListener("click", () => {
-      if (!audioReady) loadCandidate(0);
-      playBackgroundMusic(0.6);
-    });
-
-    loadCandidate(0);
 
     // Boot
     const bootLines = [
-      { text: `[auth] Destinatária verificada: ${CONFIG.herName}`, cls: "accent", pct: 25 },
-      { text: "> Carregando memórias, piadas internas e planos...", cls: "", pct: 55 },
-      { text: "> Preparando trilha sonora (ANAVITÓRIA)...", cls: "warn", pct: 82 },
-      { text: "[ok] Pacote pronto. Esforço humano: 100%.", cls: "ok", pct: 100 }
+      { text: `[auth] Destinatária verificada: ${CONFIG.herName}`, cls: "accent", pct: 30 },
+      { text: "> A carregar memórias, piadas internas e planos...", cls: "", pct: 65 },
+      { text: "[ok] Pacote pronto. Modo silencioso ativo.", cls: "ok", pct: 100 }
     ];
 
     const bootLog = document.getElementById("bootLog");
@@ -507,13 +483,14 @@
         p.textContent = item.text;
         bootLog.appendChild(p);
         meterFill.style.width = `${item.pct}%`;
+        playTone(440 + i * 70, 0.06, "square", 0.012);
         if (i === bootLines.length - 1) {
           setTimeout(() => {
             unlockBtn.style.opacity = "1";
             unlockBtn.style.pointerEvents = "auto";
-          }, 300);
+          }, 260);
         }
-      }, 460 * (i + 1));
+      }, 420 * (i + 1));
     });
 
     // Fundo + explosão
@@ -535,7 +512,7 @@
     resizeFx();
 
     function spawnBurst() {
-      for (let i = 0; i < 110; i++) {
+      for (let i = 0; i < 120; i++) {
         const angle = Math.random() * Math.PI * 2;
         const speed = Math.random() * 6 + 2;
         burstParticles.push({
@@ -635,8 +612,7 @@
     const certCard = document.getElementById("certCard");
 
     unlockBtn.addEventListener("click", () => {
-      playBackgroundMusic(0.55);
-
+      playChord();
       bootCard.classList.add("hidden");
       heartCard.classList.remove("hidden");
       heartCard.classList.add("glitch");
@@ -646,7 +622,7 @@
       setTimeout(() => {
         memoriesCard.classList.remove("hidden");
         renderMemories();
-      }, 1500);
+      }, 1200);
     });
 
     function renderMemories() {
@@ -662,12 +638,13 @@
         card.innerHTML = `
           <div class="mem-tag">${m.tag}</div>
           <div class="mem-title">${m.title}</div>
-          <div class="mem-hint">Toque para descriptografar</div>
+          <div class="mem-hint">Toca para descriptografar</div>
           <div class="mem-text">${m.text}</div>
         `;
         card.addEventListener("click", () => {
           card.classList.add("opened");
           openedSet.add(idx);
+          playTone(580 + idx * 90, 0.09, "sine", 0.03);
           counter.textContent = `${openedSet.size} / ${CONFIG.memories.length} abertos`;
           if (openedSet.size === CONFIG.memories.length) nextBtn.classList.remove("hidden");
         });
@@ -676,9 +653,12 @@
     }
 
     document.getElementById("toProposalBtn").addEventListener("click", () => {
+      playTone(740, 0.14, "triangle", 0.04);
+      heartCard.classList.add("hidden");
+      memoriesCard.classList.add("hidden");
       proposalCard.classList.remove("hidden");
       document.getElementById("proposalQuestion").textContent = CONFIG.question;
-      proposalCard.scrollIntoView({ behavior: "smooth", block: "center" });
+      document.getElementById("proposalSub").textContent = CONFIG.proposalSub;
     });
 
     const noBtn = document.getElementById("noBtn");
@@ -686,6 +666,7 @@
     function dodgeNo() {
       noStep++;
       noBtn.textContent = CONFIG.noTaunts[noStep % CONFIG.noTaunts.length];
+      playTone(220, 0.07, "sawtooth", 0.02);
       const maxX = window.innerWidth - noBtn.offsetWidth - 18;
       const maxY = window.innerHeight - noBtn.offsetHeight - 18;
       noBtn.style.position = "fixed";
@@ -705,7 +686,7 @@
       document.getElementById("certTitle").textContent = CONFIG.certTitle;
       document.getElementById("certBody").textContent = `${CONFIG.certBody} (${CONFIG.herName})`;
       document.getElementById("bpmVal").textContent = "128 ♥";
-      bgMusic.volume = 0.78;
+      playChord();
       spawnBurst();
       setTimeout(spawnBurst, 450);
     });
@@ -714,7 +695,7 @@
       const text = `${document.getElementById("certCode").textContent} — ${CONFIG.certTitle} (${CONFIG.herName})`;
       try {
         await navigator.clipboard.writeText(text);
-        document.getElementById("copyFeedback").textContent = "Comprovante copiado!";
+        document.getElementById("copyFeedback").textContent = "Comprovativo copiado!";
       } catch {
         document.getElementById("copyFeedback").textContent = text;
       }
