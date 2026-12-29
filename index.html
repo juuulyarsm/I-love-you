@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-PT">
+<html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -83,7 +83,7 @@
     }
 
     .hud-pill {
-      background: rgba(18, 13, 22, 0.84);
+      background: rgba(18, 13, 22, 0.88);
       border: 1px solid var(--line);
       color: var(--accent-2);
       padding: 8px 12px;
@@ -219,9 +219,25 @@
     }
 
     .track-badge {
-      margin-top: 8px;
-      font-size: 0.72rem;
-      color: var(--muted);
+      margin-top: 10px;
+      font-size: 0.74rem;
+      color: var(--accent-2);
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .track-retry {
+      background: rgba(255, 42, 95, 0.16);
+      border: 1px solid var(--line);
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.7rem;
+      cursor: pointer;
     }
 
     .memories-grid {
@@ -289,14 +305,14 @@
   </style>
 </head>
 <body>
-  <audio id="bgMusic" src="./ANAVIT%C3%93RIA%20-%20Ter%20o%20cora%C3%A7%C3%A3o%20no%20ch%C3%A3o%20-%20ANAVIT%C3%93RIA.mp3" loop preload="auto"></audio>
+  <audio id="bgMusic" loop preload="auto" playsinline></audio>
 
   <canvas id="fxCanvas"></canvas>
   <div class="scanlines"></div>
   <div class="vignette"></div>
 
   <div class="hud-controls">
-    <button class="hud-pill" id="audioToggle" type="button">SOM: OFF</button>
+    <button class="hud-pill" id="audioToggle" type="button">MÚSICA: OFF</button>
   </div>
 
   <main class="wrap">
@@ -324,7 +340,10 @@
       <div class="heart-box">
         <canvas id="heartCanvas"></canvas>
         <div class="dedication" id="dedicationText"></div>
-        <div class="track-badge" id="trackBadge">♪ Ter o coração no chão — ANAVITÓRIA</div>
+        <div class="track-badge">
+          <span id="trackStatus">♪ Ter o coração no chão — ANAVITÓRIA</span>
+          <button class="track-retry hidden" id="retryMusicBtn" type="button">Tocar música</button>
+        </div>
       </div>
     </section>
 
@@ -335,7 +354,7 @@
       </div>
       <div class="body-pad">
         <p style="font-size:0.84rem; color:var(--muted); margin-bottom:10px;">
-          Toca nos 3 ficheiros antes do pedido final:
+          Toque nos 3 arquivos antes do pedido final:
         </p>
         <div class="memories-grid" id="memoriesGrid"></div>
         <div style="text-align:center; margin-top:20px;">
@@ -349,7 +368,7 @@
         <div class="eyebrow">Transmissão concluída</div>
         <h1 class="proposal-q" id="proposalQuestion"></h1>
         <div class="actions" id="actionsRow">
-          <button class="btn-primary" id="yesBtn">Sim, aceito ❤️</button>
+          <button class="btn-primary" id="yesBtn">Sim, eu aceito ❤️</button>
           <button class="btn-ghost" id="noBtn">Não</button>
         </div>
       </div>
@@ -358,10 +377,10 @@
     <section class="card hidden" id="certCard">
       <div class="body-pad">
         <div class="cert">
-          <div class="cert-code" id="certCode">REGISTO #LOVE-2026 // CONFIRMADO</div>
+          <div class="cert-code" id="certCode">REGISTRO #LOVE-2026 // CONFIRMADO</div>
           <h2 id="certTitle"></h2>
           <p id="certBody"></p>
-          <button class="btn-ghost" id="copyCertBtn">Copiar comprovativo</button>
+          <button class="btn-ghost" id="copyCertBtn">Copiar comprovante</button>
           <div id="copyFeedback" style="font-size:0.78rem; color:#7dffb3; margin-top:10px;"></div>
         </div>
       </div>
@@ -371,123 +390,109 @@
   <script>
     const CONFIG = {
       herName: "meu amor",
-      heartWord: "AMO-TE",
-      dedication: "Para ti — o único bug que eu nunca quis corrigir.",
-      question: "Queres namorar comigo?",
-      musicSrc: "./ANAVIT%C3%93RIA%20-%20Ter%20o%20cora%C3%A7%C3%A3o%20no%20ch%C3%A3o%20-%20ANAVIT%C3%93RIA.mp3",
-      musicFallbackSrc: "./musica.mp3",
+      heartWord: "EU TE AMO",
+      dedication: "Para você — o único bug que eu nunca quis corrigir.",
+      question: "Quer namorar comigo?",
+      musicCandidates: [
+        "./musica.mp3",
+        "./ANAVIT%C3%93RIA%20-%20Ter%20o%20cora%C3%A7%C3%A3o%20no%20ch%C3%A3o%20-%20ANAVIT%C3%93RIA.mp3",
+        "./ANAVITO%CC%81RIA%20-%20Ter%20o%20corac%CC%A7a%CC%83o%20no%20cha%CC%83o%20-%20ANAVITO%CC%81RIA.mp3"
+      ],
       memories: [
         {
           tag: "ARQUIVO 01",
           title: "O que eu mais admiro",
-          text: "A forma como transformas um dia comum numa memória que eu quero guardar para sempre."
+          text: "O jeito como você transforma um dia comum em algo que eu quero guardar para sempre."
         },
         {
           tag: "ARQUIVO 02",
-          title: "O nosso futuro",
-          text: "Mais cafés, mais conversas de madrugada, mais risos sem motivo e sempre ao teu lado."
+          title: "Nosso futuro",
+          text: "Mais cafés, mais conversas de madrugada, mais risadas sem motivo e sempre do seu lado."
         },
         {
           tag: "ARQUIVO 03",
           title: "A verdade",
-          text: "Não fiz este site por código — fiz porque mereces sentir o quão importante és."
+          text: "Eu não fiz esse site por código — fiz porque você merece sentir o quanto é importante."
         }
       ],
       noTaunts: ["Não", "Erro 404: opção inválida", "Tenta de novo", "Sistema recusou", "Quase!"],
       certTitle: "Oficialmente namorados.",
-      certBody: "Pedido aceite com sucesso. A partir de agora, todas as rotas levam até ti."
+      certBody: "Pedido aceito com sucesso. A partir de agora, todas as rotas levam a você."
     };
 
     const clockEl = document.getElementById("clock");
-    setInterval(() => { clockEl.textContent = new Date().toLocaleTimeString("pt-PT"); }, 1000);
+    setInterval(() => { clockEl.textContent = new Date().toLocaleTimeString("pt-BR"); }, 1000);
 
+    // Áudio principal com troca automática de candidatos
     const bgMusic = document.getElementById("bgMusic");
-    const trackBadge = document.getElementById("trackBadge");
-    bgMusic.src = CONFIG.musicSrc;
-    bgMusic.volume = 0;
-
-    let audioCtx = null;
-    let soundOn = false;
-    let musicAvailable = true;
-    let triedFallback = false;
     const audioToggle = document.getElementById("audioToggle");
+    const trackStatus = document.getElementById("trackStatus");
+    const retryMusicBtn = document.getElementById("retryMusicBtn");
 
-    bgMusic.addEventListener("error", () => {
-      if (!triedFallback && CONFIG.musicFallbackSrc) {
-        triedFallback = true;
-        bgMusic.src = CONFIG.musicFallbackSrc;
-        bgMusic.load();
-        if (soundOn) bgMusic.play().catch(() => {});
+    let candidateIdx = 0;
+    let musicPlaying = false;
+    let audioReady = false;
+
+    function loadCandidate(index) {
+      if (index >= CONFIG.musicCandidates.length) {
+        audioReady = false;
+        trackStatus.textContent = "♪ MP3 não encontrado na raiz (verifique o nome no GitHub)";
+        retryMusicBtn.classList.add("hidden");
         return;
       }
-      musicAvailable = false;
-      trackBadge.textContent = "♪ Envia o MP3 para a raiz do GitHub para tocar a faixa";
+      candidateIdx = index;
+      bgMusic.src = CONFIG.musicCandidates[candidateIdx];
+      bgMusic.load();
+    }
+
+    bgMusic.addEventListener("canplay", () => {
+      audioReady = true;
     });
 
-    function ensureAudio() {
-      if (!audioCtx) {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        audioCtx = new Ctx();
-      }
-      if (audioCtx.state === "suspended") audioCtx.resume();
-    }
+    bgMusic.addEventListener("error", () => {
+      loadCandidate(candidateIdx + 1);
+    });
 
-    function fadeMusicTo(targetVolume, durationMs = 1200) {
-      if (!musicAvailable || !soundOn) return;
-      const startVol = bgMusic.volume;
-      const startTime = performance.now();
-      function step(now) {
-        const p = Math.min(1, (now - startTime) / durationMs);
-        bgMusic.volume = startVol + (targetVolume - startVol) * p;
-        if (p < 1) requestAnimationFrame(step);
-      }
-      requestAnimationFrame(step);
-    }
-
-    function syncAudio() {
-      if (soundOn) {
-        ensureAudio();
-        audioToggle.textContent = "SOM: ON";
-        if (musicAvailable) {
-          bgMusic.play().then(() => fadeMusicTo(0.32, 900)).catch(() => {});
-        }
-      } else {
-        audioToggle.textContent = "SOM: OFF";
-        bgMusic.pause();
+    async function playBackgroundMusic(targetVolume = 0.55) {
+      bgMusic.muted = false;
+      bgMusic.volume = targetVolume;
+      try {
+        await bgMusic.play();
+        musicPlaying = true;
+        audioToggle.textContent = "MÚSICA: ON";
+        trackStatus.textContent = "♪ Tocando: Ter o coração no chão — ANAVITÓRIA";
+        retryMusicBtn.classList.add("hidden");
+      } catch {
+        musicPlaying = false;
+        audioToggle.textContent = "MÚSICA: OFF";
+        trackStatus.textContent = "♪ Toque para liberar o áudio no navegador";
+        retryMusicBtn.classList.remove("hidden");
       }
     }
 
-    function playTone(freq = 520, duration = 0.08, type = "sine", gainVal = 0.035) {
-      if (!soundOn) return;
-      ensureAudio();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.value = freq;
-      gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
-      osc.connect(gain).connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + duration);
-    }
-
-    function playChord() {
-      if (!soundOn) return;
-      [261.63, 329.63, 392.0, 523.25].forEach((f, idx) => {
-        setTimeout(() => playTone(f, 0.9, "triangle", 0.04), idx * 70);
-      });
+    function pauseBackgroundMusic() {
+      bgMusic.pause();
+      musicPlaying = false;
+      audioToggle.textContent = "MÚSICA: OFF";
     }
 
     audioToggle.addEventListener("click", () => {
-      soundOn = !soundOn;
-      syncAudio();
-      if (soundOn) playTone(660, 0.12, "sine", 0.04);
+      if (musicPlaying) pauseBackgroundMusic();
+      else playBackgroundMusic(0.55);
     });
 
+    retryMusicBtn.addEventListener("click", () => {
+      if (!audioReady) loadCandidate(0);
+      playBackgroundMusic(0.6);
+    });
+
+    loadCandidate(0);
+
+    // Boot
     const bootLines = [
       { text: `[auth] Destinatária verificada: ${CONFIG.herName}`, cls: "accent", pct: 25 },
-      { text: "> A carregar memórias, piadas internas e planos...", cls: "", pct: 55 },
-      { text: "> A preparar banda sonora (ANAVITÓRIA)...", cls: "warn", pct: 82 },
+      { text: "> Carregando memórias, piadas internas e planos...", cls: "", pct: 55 },
+      { text: "> Preparando trilha sonora (ANAVITÓRIA)...", cls: "warn", pct: 82 },
       { text: "[ok] Pacote pronto. Esforço humano: 100%.", cls: "ok", pct: 100 }
     ];
 
@@ -502,7 +507,6 @@
         p.textContent = item.text;
         bootLog.appendChild(p);
         meterFill.style.width = `${item.pct}%`;
-        playTone(440 + i * 70, 0.06, "square", 0.012);
         if (i === bootLines.length - 1) {
           setTimeout(() => {
             unlockBtn.style.opacity = "1";
@@ -512,6 +516,7 @@
       }, 460 * (i + 1));
     });
 
+    // Fundo + explosão
     const fxCanvas = document.getElementById("fxCanvas");
     const fxCtx = fxCanvas.getContext("2d");
     let burstParticles = [];
@@ -545,6 +550,7 @@
       }
     }
 
+    // Coração em Canvas
     const heartCanvas = document.getElementById("heartCanvas");
     const hCtx = heartCanvas.getContext("2d");
     let heartActive = false;
@@ -629,9 +635,7 @@
     const certCard = document.getElementById("certCard");
 
     unlockBtn.addEventListener("click", () => {
-      soundOn = true;
-      syncAudio();
-      playChord();
+      playBackgroundMusic(0.55);
 
       bootCard.classList.add("hidden");
       heartCard.classList.remove("hidden");
@@ -658,13 +662,12 @@
         card.innerHTML = `
           <div class="mem-tag">${m.tag}</div>
           <div class="mem-title">${m.title}</div>
-          <div class="mem-hint">Toca para descriptografar</div>
+          <div class="mem-hint">Toque para descriptografar</div>
           <div class="mem-text">${m.text}</div>
         `;
         card.addEventListener("click", () => {
           card.classList.add("opened");
           openedSet.add(idx);
-          playTone(580 + idx * 90, 0.09, "sine", 0.035);
           counter.textContent = `${openedSet.size} / ${CONFIG.memories.length} abertos`;
           if (openedSet.size === CONFIG.memories.length) nextBtn.classList.remove("hidden");
         });
@@ -673,7 +676,6 @@
     }
 
     document.getElementById("toProposalBtn").addEventListener("click", () => {
-      playTone(740, 0.14, "triangle", 0.045);
       proposalCard.classList.remove("hidden");
       document.getElementById("proposalQuestion").textContent = CONFIG.question;
       proposalCard.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -684,7 +686,6 @@
     function dodgeNo() {
       noStep++;
       noBtn.textContent = CONFIG.noTaunts[noStep % CONFIG.noTaunts.length];
-      playTone(220, 0.07, "sawtooth", 0.025);
       const maxX = window.innerWidth - noBtn.offsetWidth - 18;
       const maxY = window.innerHeight - noBtn.offsetHeight - 18;
       noBtn.style.position = "fixed";
@@ -704,8 +705,7 @@
       document.getElementById("certTitle").textContent = CONFIG.certTitle;
       document.getElementById("certBody").textContent = `${CONFIG.certBody} (${CONFIG.herName})`;
       document.getElementById("bpmVal").textContent = "128 ♥";
-      fadeMusicTo(0.62, 1200);
-      playChord();
+      bgMusic.volume = 0.78;
       spawnBurst();
       setTimeout(spawnBurst, 450);
     });
@@ -714,7 +714,7 @@
       const text = `${document.getElementById("certCode").textContent} — ${CONFIG.certTitle} (${CONFIG.herName})`;
       try {
         await navigator.clipboard.writeText(text);
-        document.getElementById("copyFeedback").textContent = "Comprovativo copiado!";
+        document.getElementById("copyFeedback").textContent = "Comprovante copiado!";
       } catch {
         document.getElementById("copyFeedback").textContent = text;
       }
