@@ -1,540 +1,724 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-PT">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>heart.PROTOCOL_v2.0</title>
+  <title>CLASSIFIED // heart.PROTOCOL</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;1,500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #07060a;
-      --card: rgba(18, 12, 20, 0.72);
-      --border: rgba(255, 64, 110, 0.28);
+      --bg: #050408;
+      --panel: rgba(16, 11, 20, 0.78);
+      --line: rgba(255, 56, 108, 0.28);
       --accent: #ff2a5f;
-      --accent-soft: #ff85a2;
-      --text: #f8f5f7;
-      --muted: #a89ea6;
+      --accent-2: #ff94b0;
+      --gold: #ffd1dc;
+      --text: #f7f2f5;
+      --muted: #a699a3;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
-    body {
+    html, body {
       min-height: 100dvh;
-      background:
-        radial-gradient(circle at 50% 25%, rgba(255, 42, 95, 0.16) 0%, transparent 45%),
-        radial-gradient(circle at 80% 80%, rgba(168, 32, 90, 0.12) 0%, transparent 40%),
-        var(--bg);
+      background: var(--bg);
       color: var(--text);
-      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-start;
+      font-family: "JetBrains Mono", monospace;
       overflow-x: hidden;
-      overflow-y: auto;
-      padding: 20px 14px 48px;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 50% 18%, rgba(255, 42, 95, 0.18), transparent 46%),
+        radial-gradient(circle at 15% 85%, rgba(120, 24, 88, 0.16), transparent 42%),
+        var(--bg);
+      display: flex;
+      justify-content: center;
+      padding: 18px 14px 64px;
       position: relative;
     }
 
-    #bgCanvas {
+    #fxCanvas {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
-      pointer-events: none;
       z-index: 0;
+      pointer-events: none;
     }
 
-    .app {
+    .scanlines {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0.025) 0px,
+        rgba(255, 255, 255, 0.025) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      opacity: 0.45;
+    }
+
+    .vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      box-shadow: inset 0 0 120px rgba(0, 0, 0, 0.85);
+    }
+
+    .hud-controls {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 60;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .hud-pill {
+      background: rgba(18, 13, 22, 0.84);
+      border: 1px solid var(--line);
+      color: var(--accent-2);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+    }
+
+    .wrap {
       position: relative;
-      z-index: 2;
-      width: min(760px, 100%);
+      z-index: 5;
+      width: min(720px, 100%);
       display: flex;
       flex-direction: column;
       align-items: center;
+      gap: 16px;
     }
 
-    /* Tela Inicial (Terminal) */
-    .terminal-card {
-      margin-top: min(14vh, 110px);
-      width: min(560px, 100%);
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55), 0 0 40px rgba(255, 42, 95, 0.1);
+    .card {
+      width: 100%;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65), 0 0 40px rgba(255, 42, 95, 0.12);
       overflow: hidden;
-      transition: opacity 0.45s ease, transform 0.45s ease;
     }
 
-    .terminal-card.hidden {
-      display: none;
-    }
-
-    .term-header {
+    .topbar {
       display: flex;
       align-items: center;
-      gap: 7px;
-      padding: 11px 14px;
+      justify-content: space-between;
+      padding: 11px 16px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      background: rgba(255, 255, 255, 0.03);
-      font-size: 0.78rem;
+      background: rgba(255, 255, 255, 0.025);
+      font-size: 0.74rem;
       color: var(--muted);
     }
 
-    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .dots { display: flex; gap: 6px; align-items: center; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; }
     .dot.r { background: #ff5f56; }
     .dot.y { background: #ffbd2e; }
     .dot.g { background: #27c93f; }
-    .term-title { margin-left: 8px; opacity: 0.85; }
 
-    .term-body {
-      padding: 24px 20px 28px;
-      text-align: left;
-      font-size: clamp(0.82rem, 2.3vw, 0.94rem);
-      line-height: 1.7;
+    .body-pad { padding: 24px 20px 28px; }
+
+    .boot-log {
+      font-size: clamp(0.8rem, 2.3vw, 0.92rem);
+      line-height: 1.75;
+      min-height: 120px;
     }
 
-    .log-line {
-      min-height: 1.5em;
-      color: #d8ced4;
-    }
+    .boot-log .accent { color: var(--accent-2); }
+    .boot-log .ok { color: #7dffb3; }
+    .boot-log .warn { color: #ffd166; }
 
-    .log-line.accent { color: var(--accent-soft); font-weight: 600; }
-    .log-line.ok { color: #7dffb3; }
-
-    .progress-wrap {
+    .meter {
       margin: 18px 0 22px;
       height: 6px;
-      width: 100%;
-      background: rgba(255, 255, 255, 0.08);
       border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
       overflow: hidden;
     }
 
-    .progress-bar {
+    .meter > div {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, var(--accent), var(--accent-soft));
-      box-shadow: 0 0 12px var(--accent);
-      transition: width 0.25s ease;
+      background: linear-gradient(90deg, #ff1e56, #ff85a2, #ffd1dc);
+      box-shadow: 0 0 16px var(--accent);
+      transition: width 0.3s ease;
     }
 
-    .center-btn {
-      text-align: center;
-      min-height: 52px;
-    }
-
-    button {
-      background: linear-gradient(135deg, var(--accent), #e0164b);
+    .btn-primary {
+      background: linear-gradient(135deg, #ff2a5f, #c90e43);
       color: #fff;
       border: none;
-      padding: 13px 28px;
-      font-family: inherit;
-      font-size: 0.9rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+      padding: 14px 28px;
       border-radius: 999px;
-      cursor: pointer;
-      box-shadow: 0 0 26px rgba(255, 42, 95, 0.45);
-      transition: transform 0.16s ease, filter 0.16s ease, box-shadow 0.16s ease;
-    }
-
-    button:hover {
-      transform: translateY(-1px) scale(1.03);
-      filter: brightness(1.08);
-      box-shadow: 0 0 34px rgba(255, 42, 95, 0.65);
-    }
-
-    button:active { transform: scale(0.98); }
-
-    #decryptBtn {
-      opacity: 0;
-      pointer-events: none;
-      transform: translateY(8px);
-      transition: opacity 0.45s ease, transform 0.45s ease;
-    }
-
-    #decryptBtn.ready {
-      opacity: 1;
-      pointer-events: auto;
-      transform: translateY(0);
-    }
-
-    /* Coração */
-    .stage {
-      display: none;
-      position: relative;
-      width: min(460px, 94vw);
-      height: min(350px, 46dvh);
-      flex-shrink: 0;
-      margin: 4px auto 0;
-    }
-
-    .stage.active { display: block; }
-
-    .word {
-      position: absolute;
-      transform: translate(-50%, -50%);
-      font-size: clamp(8.5px, 1.8vw, 12.5px);
+      font-family: inherit;
+      font-size: 0.85rem;
       font-weight: 700;
-      white-space: nowrap;
-      color: var(--accent);
-      text-shadow: 0 0 10px rgba(255, 42, 95, 0.72);
-      opacity: 0;
-      animation: popIn 0.45s ease forwards, pulse 2.4s ease-in-out infinite;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 0 28px rgba(255, 42, 95, 0.48);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.35s ease;
     }
 
-    /* Mensagem + Pedido */
-    .proposal-card {
-      display: none;
-      width: min(560px, 100%);
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 22px 20px 26px;
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 38px rgba(255, 42, 95, 0.72);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.06);
+      color: #dcd2d9;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 13px 24px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .hidden { display: none !important; }
+
+    .heart-box {
+      position: relative;
+      width: 100%;
+      padding: 14px 12px 18px;
       text-align: center;
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5), 0 0 36px rgba(255, 42, 95, 0.14);
-      margin-top: 8px;
-      animation: fadeUp 0.6s ease forwards;
     }
 
-    .proposal-card.active { display: block; }
+    #heartCanvas {
+      width: min(460px, 92vw);
+      height: min(360px, 48dvh);
+      display: block;
+      margin: 0 auto;
+    }
 
-    .love-letter {
+    .dedication {
       font-family: "Playfair Display", Georgia, serif;
       font-style: italic;
-      font-size: clamp(1rem, 2.8vw, 1.2rem);
-      color: #f4e8ed;
-      line-height: 1.55;
-      min-height: 3.1em;
-      margin-bottom: 18px;
+      font-size: clamp(1.05rem, 3vw, 1.35rem);
+      color: var(--gold);
+      margin-top: 4px;
+      text-shadow: 0 0 18px rgba(255, 42, 95, 0.45);
     }
 
-    .question-title {
-      font-size: clamp(1.2rem, 4vw, 1.75rem);
-      font-weight: 700;
-      color: #fff;
-      text-shadow: 0 0 18px rgba(255, 42, 95, 0.75);
-      margin-bottom: 20px;
+    .track-badge {
+      margin-top: 8px;
+      font-size: 0.72rem;
+      color: var(--muted);
     }
 
-    .actions {
-      display: flex;
-      gap: 14px;
-      justify-content: center;
-      align-items: center;
-      flex-wrap: wrap;
-      min-height: 52px;
+    .memories-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
     }
 
-    #noBtn {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      color: #d6ccd2;
-      box-shadow: none;
+    .mem-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 14px;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.2s ease, background 0.2s ease;
     }
 
-    /* Tela final */
-    .final-msg {
-      display: none;
-      width: min(560px, 100%);
-      background: var(--card);
-      border: 1px solid rgba(125, 255, 179, 0.35);
-      border-radius: 16px;
-      padding: 26px 20px;
+    .mem-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 85, 130, 0.55);
+      background: rgba(255, 42, 95, 0.08);
+    }
+
+    .mem-card.opened { border-color: rgba(125, 255, 179, 0.4); }
+    .mem-tag { font-size: 0.7rem; color: var(--accent-2); letter-spacing: 0.08em; margin-bottom: 6px; }
+    .mem-title { font-size: 0.88rem; font-weight: 700; margin-bottom: 6px; }
+    .mem-text { font-size: 0.8rem; color: #d8cdd4; line-height: 1.55; display: none; }
+    .mem-card.opened .mem-text { display: block; }
+    .mem-hint { font-size: 0.72rem; color: var(--muted); }
+    .mem-card.opened .mem-hint { display: none; }
+
+    .proposal-wrap { text-align: center; padding: 28px 20px; }
+    .eyebrow { font-size: 0.74rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent-2); margin-bottom: 10px; }
+    .proposal-q {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: clamp(1.7rem, 5.5vw, 2.6rem);
+      line-height: 1.2;
+      margin-bottom: 22px;
+      text-shadow: 0 0 24px rgba(255, 42, 95, 0.55);
+    }
+
+    .actions { display: flex; gap: 14px; justify-content: center; align-items: center; flex-wrap: wrap; min-height: 56px; }
+
+    .cert {
       text-align: center;
-      backdrop-filter: blur(14px);
-      margin-top: 10px;
-      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5), 0 0 40px rgba(255, 42, 95, 0.22);
-      animation: fadeUp 0.6s ease forwards;
+      padding: 28px 22px;
+      border: 1px dashed rgba(255, 148, 176, 0.55);
+      border-radius: 14px;
+      background: rgba(255, 42, 95, 0.06);
     }
 
-    .final-msg.active { display: block; }
+    .cert-code { font-size: 0.75rem; color: #7dffb3; letter-spacing: 0.12em; margin-bottom: 10px; }
+    .cert h2 { font-family: "Playfair Display", Georgia, serif; font-size: clamp(1.5rem, 4.5vw, 2.2rem); margin-bottom: 10px; }
+    .cert p { color: #efe5ec; font-size: 0.92rem; line-height: 1.65; max-width: 500px; margin: 0 auto 18px; }
 
-    .final-msg h2 {
-      color: var(--accent-soft);
-      font-size: clamp(1.25rem, 4vw, 1.8rem);
-      text-shadow: 0 0 20px rgba(255, 42, 95, 0.75);
-      margin-bottom: 10px;
-    }
-
-    .final-msg p {
-      color: #f0e6ec;
-      font-size: 0.95rem;
-      line-height: 1.6;
-    }
-
-    @keyframes popIn {
-      from { opacity: 0; transform: translate(-50%, -50%) scale(0.35); }
-      to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-    }
-
-    @keyframes pulse {
-      0%, 100% { filter: brightness(1); }
-      50%      { filter: brightness(1.38); }
-    }
-
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(14px); }
-      to   { opacity: 1; transform: translateY(0); }
+    .glitch { animation: glitchAnim 0.35s ease; }
+    @keyframes glitchAnim {
+      0% { transform: translate(0); filter: hue-rotate(0deg); }
+      25% { transform: translate(-4px, 2px); filter: hue-rotate(25deg); }
+      50% { transform: translate(4px, -2px); filter: hue-rotate(-20deg); }
+      100% { transform: translate(0); filter: hue-rotate(0deg); }
     }
   </style>
 </head>
 <body>
-  <canvas id="bgCanvas"></canvas>
+  <audio id="bgMusic" src="./ANAVIT%C3%93RIA%20-%20Ter%20o%20cora%C3%A7%C3%A3o%20no%20ch%C3%A3o%20-%20ANAVIT%C3%93RIA.mp3" loop preload="auto"></audio>
 
-  <div class="app">
-    <div class="terminal-card" id="intro">
-      <div class="term-header">
-        <span class="dot r"></span>
-        <span class="dot y"></span>
-        <span class="dot g"></span>
-        <span class="term-title">heart.PROTOCOL_v2.0 — secure shell</span>
-      </div>
-      <div class="term-body">
-        <div id="logs"></div>
-        <div class="progress-wrap">
-          <div class="progress-bar" id="progressBar"></div>
-        </div>
-        <div class="center-btn">
-          <button id="decryptBtn">Descriptografar Mensagem</button>
-        </div>
-      </div>
-    </div>
+  <canvas id="fxCanvas"></canvas>
+  <div class="scanlines"></div>
+  <div class="vignette"></div>
 
-    <div class="stage" id="stage" aria-label="Coração formado por mensagens"></div>
-
-    <div class="proposal-card" id="proposalCard">
-      <div class="love-letter" id="loveLetter"></div>
-      <h2 class="question-title" id="questionTitle"></h2>
-      <div class="actions" id="actionsBox" style="opacity:0; transition: opacity 0.5s ease;">
-        <button id="yesBtn">Sim, eu aceito! ❤️</button>
-        <button id="noBtn">Não</button>
-      </div>
-    </div>
-
-    <div class="final-msg" id="finalMsg">
-      <h2 id="finalTitle"></h2>
-      <p id="finalSubtitle"></p>
-    </div>
+  <div class="hud-controls">
+    <button class="hud-pill" id="audioToggle" type="button">SOM: OFF</button>
   </div>
 
+  <main class="wrap">
+    <section class="card" id="bootCard">
+      <div class="topbar">
+        <div class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span>root@amor:~/protocol</span></div>
+        <span id="clock">00:00:00</span>
+      </div>
+      <div class="body-pad">
+        <div class="boot-log" id="bootLog"></div>
+        <div class="meter"><div id="meterFill"></div></div>
+        <div style="text-align:center;">
+          <button class="btn-primary" id="unlockBtn" style="opacity:0; pointer-events:none;">
+            Iniciar descriptografia
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card hidden" id="heartCard">
+      <div class="topbar">
+        <div class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span>heart.render()</span></div>
+        <span>BPM: <strong id="bpmVal" style="color:var(--accent-2)">78</strong></span>
+      </div>
+      <div class="heart-box">
+        <canvas id="heartCanvas"></canvas>
+        <div class="dedication" id="dedicationText"></div>
+        <div class="track-badge" id="trackBadge">♪ Ter o coração no chão — ANAVITÓRIA</div>
+      </div>
+    </section>
+
+    <section class="card hidden" id="memoriesCard">
+      <div class="topbar">
+        <div class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span>arquivos_secretos/</span></div>
+        <span id="memCounter">0 / 3 abertos</span>
+      </div>
+      <div class="body-pad">
+        <p style="font-size:0.84rem; color:var(--muted); margin-bottom:10px;">
+          Toca nos 3 ficheiros antes do pedido final:
+        </p>
+        <div class="memories-grid" id="memoriesGrid"></div>
+        <div style="text-align:center; margin-top:20px;">
+          <button class="btn-primary hidden" id="toProposalBtn">Abrir pedido final →</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card hidden" id="proposalCard">
+      <div class="proposal-wrap">
+        <div class="eyebrow">Transmissão concluída</div>
+        <h1 class="proposal-q" id="proposalQuestion"></h1>
+        <div class="actions" id="actionsRow">
+          <button class="btn-primary" id="yesBtn">Sim, aceito ❤️</button>
+          <button class="btn-ghost" id="noBtn">Não</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card hidden" id="certCard">
+      <div class="body-pad">
+        <div class="cert">
+          <div class="cert-code" id="certCode">REGISTO #LOVE-2026 // CONFIRMADO</div>
+          <h2 id="certTitle"></h2>
+          <p id="certBody"></p>
+          <button class="btn-ghost" id="copyCertBtn">Copiar comprovativo</button>
+          <div id="copyFeedback" style="font-size:0.78rem; color:#7dffb3; margin-top:10px;"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
   <script>
-    // ✨ PERSONALIZE AQUI ✨
     const CONFIG = {
-      heartPhrase: "Eu te amo",
-      letter: "Entre todas as linhas de código e todos os momentos do meu dia, você sempre é a minha parte favorita.",
-      question: "Quer namorar comigo?",
-      finalTitle: "[status] Pedido aceito ❤️",
-      finalSubtitle: "A partir de agora, o meu coração roda 100% dedicado a você. Obrigado por existir na minha vida!",
-      noButtonTexts: ["Não", "Tem certeza?", "Pensa bem...", "Tenta de novo", "Impossível!"]
+      herName: "meu amor",
+      heartWord: "AMO-TE",
+      dedication: "Para ti — o único bug que eu nunca quis corrigir.",
+      question: "Queres namorar comigo?",
+      musicSrc: "./ANAVIT%C3%93RIA%20-%20Ter%20o%20cora%C3%A7%C3%A3o%20no%20ch%C3%A3o%20-%20ANAVIT%C3%93RIA.mp3",
+      musicFallbackSrc: "./musica.mp3",
+      memories: [
+        {
+          tag: "ARQUIVO 01",
+          title: "O que eu mais admiro",
+          text: "A forma como transformas um dia comum numa memória que eu quero guardar para sempre."
+        },
+        {
+          tag: "ARQUIVO 02",
+          title: "O nosso futuro",
+          text: "Mais cafés, mais conversas de madrugada, mais risos sem motivo e sempre ao teu lado."
+        },
+        {
+          tag: "ARQUIVO 03",
+          title: "A verdade",
+          text: "Não fiz este site por código — fiz porque mereces sentir o quão importante és."
+        }
+      ],
+      noTaunts: ["Não", "Erro 404: opção inválida", "Tenta de novo", "Sistema recusou", "Quase!"],
+      certTitle: "Oficialmente namorados.",
+      certBody: "Pedido aceite com sucesso. A partir de agora, todas as rotas levam até ti."
     };
 
+    const clockEl = document.getElementById("clock");
+    setInterval(() => { clockEl.textContent = new Date().toLocaleTimeString("pt-PT"); }, 1000);
+
+    const bgMusic = document.getElementById("bgMusic");
+    const trackBadge = document.getElementById("trackBadge");
+    bgMusic.src = CONFIG.musicSrc;
+    bgMusic.volume = 0;
+
+    let audioCtx = null;
+    let soundOn = false;
+    let musicAvailable = true;
+    let triedFallback = false;
+    const audioToggle = document.getElementById("audioToggle");
+
+    bgMusic.addEventListener("error", () => {
+      if (!triedFallback && CONFIG.musicFallbackSrc) {
+        triedFallback = true;
+        bgMusic.src = CONFIG.musicFallbackSrc;
+        bgMusic.load();
+        if (soundOn) bgMusic.play().catch(() => {});
+        return;
+      }
+      musicAvailable = false;
+      trackBadge.textContent = "♪ Envia o MP3 para a raiz do GitHub para tocar a faixa";
+    });
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new Ctx();
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+    }
+
+    function fadeMusicTo(targetVolume, durationMs = 1200) {
+      if (!musicAvailable || !soundOn) return;
+      const startVol = bgMusic.volume;
+      const startTime = performance.now();
+      function step(now) {
+        const p = Math.min(1, (now - startTime) / durationMs);
+        bgMusic.volume = startVol + (targetVolume - startVol) * p;
+        if (p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    function syncAudio() {
+      if (soundOn) {
+        ensureAudio();
+        audioToggle.textContent = "SOM: ON";
+        if (musicAvailable) {
+          bgMusic.play().then(() => fadeMusicTo(0.32, 900)).catch(() => {});
+        }
+      } else {
+        audioToggle.textContent = "SOM: OFF";
+        bgMusic.pause();
+      }
+    }
+
+    function playTone(freq = 520, duration = 0.08, type = "sine", gainVal = 0.035) {
+      if (!soundOn) return;
+      ensureAudio();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+      osc.connect(gain).connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    function playChord() {
+      if (!soundOn) return;
+      [261.63, 329.63, 392.0, 523.25].forEach((f, idx) => {
+        setTimeout(() => playTone(f, 0.9, "triangle", 0.04), idx * 70);
+      });
+    }
+
+    audioToggle.addEventListener("click", () => {
+      soundOn = !soundOn;
+      syncAudio();
+      if (soundOn) playTone(660, 0.12, "sine", 0.04);
+    });
+
     const bootLines = [
-      { text: "[system] Inicializando heart.PROTOCOL_v2.0...", cls: "accent", pct: 20 },
-      { text: "> Escaneando memórias e sorrisos...", cls: "", pct: 48 },
-      { text: "> Chave criptográfica encontrada: você.", cls: "", pct: 76 },
-      { text: "[ok] Pacote pronto para leitura.", cls: "ok", pct: 100 }
+      { text: `[auth] Destinatária verificada: ${CONFIG.herName}`, cls: "accent", pct: 25 },
+      { text: "> A carregar memórias, piadas internas e planos...", cls: "", pct: 55 },
+      { text: "> A preparar banda sonora (ANAVITÓRIA)...", cls: "warn", pct: 82 },
+      { text: "[ok] Pacote pronto. Esforço humano: 100%.", cls: "ok", pct: 100 }
     ];
 
-    const logsEl = document.getElementById("logs");
-    const progressBar = document.getElementById("progressBar");
-    const decryptBtn = document.getElementById("decryptBtn");
-    const intro = document.getElementById("intro");
-    const stage = document.getElementById("stage");
-    const proposalCard = document.getElementById("proposalCard");
-    const loveLetter = document.getElementById("loveLetter");
-    const questionTitle = document.getElementById("questionTitle");
-    const actionsBox = document.getElementById("actionsBox");
-    const yesBtn = document.getElementById("yesBtn");
-    const noBtn = document.getElementById("noBtn");
-    const finalMsg = document.getElementById("finalMsg");
-    const finalTitle = document.getElementById("finalTitle");
-    const finalSubtitle = document.getElementById("finalSubtitle");
+    const bootLog = document.getElementById("bootLog");
+    const meterFill = document.getElementById("meterFill");
+    const unlockBtn = document.getElementById("unlockBtn");
 
-    // Sequência inicial do terminal
-    function runBootSequence() {
-      bootLines.forEach((line, idx) => {
-        setTimeout(() => {
-          const div = document.createElement("div");
-          div.className = `log-line ${line.cls}`;
-          div.textContent = line.text;
-          logsEl.appendChild(div);
-          progressBar.style.width = `${line.pct}%`;
+    bootLines.forEach((item, i) => {
+      setTimeout(() => {
+        const p = document.createElement("div");
+        p.className = item.cls;
+        p.textContent = item.text;
+        bootLog.appendChild(p);
+        meterFill.style.width = `${item.pct}%`;
+        playTone(440 + i * 70, 0.06, "square", 0.012);
+        if (i === bootLines.length - 1) {
+          setTimeout(() => {
+            unlockBtn.style.opacity = "1";
+            unlockBtn.style.pointerEvents = "auto";
+          }, 300);
+        }
+      }, 460 * (i + 1));
+    });
 
-          if (idx === bootLines.length - 1) {
-            setTimeout(() => decryptBtn.classList.add("ready"), 350);
-          }
-        }, 420 * (idx + 1));
+    const fxCanvas = document.getElementById("fxCanvas");
+    const fxCtx = fxCanvas.getContext("2d");
+    let burstParticles = [];
+    const bgStars = Array.from({ length: 65 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      r: Math.random() * 1.6 + 0.4,
+      v: Math.random() * 0.0008 + 0.0002
+    }));
+
+    function resizeFx() {
+      fxCanvas.width = window.innerWidth;
+      fxCanvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeFx);
+    resizeFx();
+
+    function spawnBurst() {
+      for (let i = 0; i < 110; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 6 + 2;
+        burstParticles.push({
+          x: window.innerWidth / 2,
+          y: window.innerHeight / 2,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 1.5,
+          life: 1,
+          glyph: Math.random() > 0.35 ? "♥" : "✦",
+          size: Math.random() * 14 + 12
+        });
+      }
+    }
+
+    const heartCanvas = document.getElementById("heartCanvas");
+    const hCtx = heartCanvas.getContext("2d");
+    let heartActive = false;
+    let tAnim = 0;
+
+    const heartPoints = Array.from({ length: 190 }, (_, i) => {
+      const t = (i / 190) * Math.PI * 2;
+      const x = 16 * Math.pow(Math.sin(t), 3);
+      const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+      return { x, y, ring: i % 3 === 0 };
+    });
+
+    function drawHeart() {
+      if (!heartActive) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = heartCanvas.getBoundingClientRect();
+      if (heartCanvas.width !== rect.width * dpr || heartCanvas.height !== rect.height * dpr) {
+        heartCanvas.width = rect.width * dpr;
+        heartCanvas.height = rect.height * dpr;
+      }
+
+      hCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      hCtx.clearRect(0, 0, rect.width, rect.height);
+
+      tAnim += 0.045;
+      const beat =
+        1 +
+        0.045 * Math.pow(Math.max(0, Math.sin(tAnim * 2.2)), 6) +
+        0.025 * Math.pow(Math.max(0, Math.sin(tAnim * 2.2 - 0.7)), 6);
+
+      const cx = rect.width / 2;
+      const cy = rect.height / 2 + 6;
+      const scale = Math.min(rect.width, rect.height) / 36 * beat;
+
+      hCtx.textAlign = "center";
+      hCtx.textBaseline = "middle";
+
+      heartPoints.forEach((p, idx) => {
+        const px = cx + p.x * scale;
+        const py = cy + p.y * scale;
+        const alpha = 0.55 + 0.45 * Math.sin(tAnim * 2 + idx * 0.15);
+        hCtx.font = p.ring ? "700 10px 'JetBrains Mono', monospace" : "600 8px 'JetBrains Mono', monospace";
+        hCtx.fillStyle = `rgba(255, ${p.ring ? 90 : 42}, ${p.ring ? 140 : 95}, ${alpha})`;
+        hCtx.fillText(p.ring ? "♥" : CONFIG.heartWord, px, py);
       });
     }
-    runBootSequence();
 
-    // Efeito de digitação (typewriter)
-    function typeText(el, text, speed = 34, done) {
-      el.textContent = "";
-      let i = 0;
-      const timer = setInterval(() => {
-        el.textContent += text[i];
-        i++;
-        if (i >= text.length) {
-          clearInterval(timer);
-          if (done) done();
-        }
-      }, speed);
-    }
+    function loopFx() {
+      fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+      bgStars.forEach((s) => {
+        s.y += s.v;
+        if (s.y > 1) s.y = 0;
+        fxCtx.fillStyle = "rgba(255, 160, 190, 0.35)";
+        fxCtx.beginPath();
+        fxCtx.arc(s.x * fxCanvas.width, s.y * fxCanvas.height, s.r, 0, Math.PI * 2);
+        fxCtx.fill();
+      });
 
-    // Equação do coração
-    function heartPoint(t) {
-      const x = 16 * Math.pow(Math.sin(t), 3);
-      const y = -(
-        13 * Math.cos(t) -
-        5 * Math.cos(2 * t) -
-        2 * Math.cos(3 * t) -
-        Math.cos(4 * t)
-      );
-      return { x, y };
-    }
-
-    decryptBtn.addEventListener("click", () => {
-      intro.classList.add("hidden");
-      stage.innerHTML = "";
-      stage.classList.add("active");
-
-      const rect = stage.getBoundingClientRect();
-      const cx = rect.width / 2;
-      const cy = rect.height / 2;
-      const scale = Math.min(rect.width / 36, rect.height / 32);
-      const TOTAL_POINTS = 210;
-
-      for (let i = 0; i < TOTAL_POINTS; i++) {
-        const t = Math.random() * Math.PI * 2;
-        const r = i < TOTAL_POINTS * 0.5 ? 1 : Math.sqrt(Math.random());
-        const pt = heartPoint(t);
-
-        const el = document.createElement("span");
-        el.className = "word";
-        el.textContent = CONFIG.heartPhrase;
-        el.style.left = `${cx + pt.x * scale * r}px`;
-        el.style.top = `${cy + pt.y * scale * r}px`;
-        el.style.animationDelay = `${i * 9}ms, ${i * 9 + 450}ms`;
-        stage.appendChild(el);
+      for (let i = burstParticles.length - 1; i >= 0; i--) {
+        const p = burstParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.08;
+        p.life -= 0.014;
+        fxCtx.globalAlpha = Math.max(0, p.life);
+        fxCtx.font = `${p.size}px serif`;
+        fxCtx.fillStyle = "#ff5c8a";
+        fxCtx.fillText(p.glyph, p.x, p.y);
+        if (p.life <= 0) burstParticles.splice(i, 1);
       }
+      fxCtx.globalAlpha = 1;
+
+      drawHeart();
+      requestAnimationFrame(loopFx);
+    }
+    loopFx();
+
+    const bootCard = document.getElementById("bootCard");
+    const heartCard = document.getElementById("heartCard");
+    const memoriesCard = document.getElementById("memoriesCard");
+    const proposalCard = document.getElementById("proposalCard");
+    const certCard = document.getElementById("certCard");
+
+    unlockBtn.addEventListener("click", () => {
+      soundOn = true;
+      syncAudio();
+      playChord();
+
+      bootCard.classList.add("hidden");
+      heartCard.classList.remove("hidden");
+      heartCard.classList.add("glitch");
+      heartActive = true;
+      document.getElementById("dedicationText").textContent = CONFIG.dedication;
 
       setTimeout(() => {
-        proposalCard.classList.add("active");
-        proposalCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        memoriesCard.classList.remove("hidden");
+        renderMemories();
+      }, 1500);
+    });
 
-        typeText(loveLetter, CONFIG.letter, 28, () => {
-          typeText(questionTitle, CONFIG.question, 42, () => {
-            actionsBox.style.opacity = "1";
-          });
+    function renderMemories() {
+      const grid = document.getElementById("memoriesGrid");
+      const counter = document.getElementById("memCounter");
+      const nextBtn = document.getElementById("toProposalBtn");
+      grid.innerHTML = "";
+      const openedSet = new Set();
+
+      CONFIG.memories.forEach((m, idx) => {
+        const card = document.createElement("div");
+        card.className = "mem-card";
+        card.innerHTML = `
+          <div class="mem-tag">${m.tag}</div>
+          <div class="mem-title">${m.title}</div>
+          <div class="mem-hint">Toca para descriptografar</div>
+          <div class="mem-text">${m.text}</div>
+        `;
+        card.addEventListener("click", () => {
+          card.classList.add("opened");
+          openedSet.add(idx);
+          playTone(580 + idx * 90, 0.09, "sine", 0.035);
+          counter.textContent = `${openedSet.size} / ${CONFIG.memories.length} abertos`;
+          if (openedSet.size === CONFIG.memories.length) nextBtn.classList.remove("hidden");
         });
-      }, 1300);
-    });
-
-    // Botão "Não" fujão
-    let noCount = 0;
-    function moveNoButton() {
-      noCount++;
-      noBtn.textContent = CONFIG.noButtonTexts[noCount % CONFIG.noButtonTexts.length];
-      const maxX = window.innerWidth - noBtn.offsetWidth - 20;
-      const maxY = window.innerHeight - noBtn.offsetHeight - 20;
-      const x = Math.max(12, Math.floor(Math.random() * maxX));
-      const y = Math.max(12, Math.floor(Math.random() * maxY));
-      noBtn.style.position = "fixed";
-      noBtn.style.zIndex = "50";
-      noBtn.style.left = `${x}px`;
-      noBtn.style.top = `${y}px`;
-    }
-
-    noBtn.addEventListener("mouseenter", moveNoButton);
-    noBtn.addEventListener("touchstart", (e) => {
-      e.preventDefault();
-      moveNoButton();
-    }, { passive: false });
-
-    // Celebração quando ela clica em "Sim"
-    yesBtn.addEventListener("click", () => {
-      proposalCard.classList.remove("active");
-      noBtn.style.display = "none";
-      finalTitle.textContent = CONFIG.finalTitle;
-      finalSubtitle.textContent = CONFIG.finalSubtitle;
-      finalMsg.classList.add("active");
-      spawnHeartBurst();
-    });
-
-    // Canvas de partículas no fundo + chuva de corações
-    const canvas = document.getElementById("bgCanvas");
-    const ctx = canvas.getContext("2d");
-    let particles = [];
-    let hearts = [];
-
-    function resize() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    }
-    window.addEventListener("resize", resize);
-    resize();
-
-    for (let i = 0; i < 45; i++) {
-      particles.push({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
-        r: Math.random() * 1.8 + 0.6,
-        vy: Math.random() * 0.35 + 0.12,
-        a: Math.random() * 0.5 + 0.15
+        grid.appendChild(card);
       });
     }
 
-    function spawnHeartBurst() {
-      for (let i = 0; i < 55; i++) {
-        hearts.push({
-          x: Math.random() * canvas.width,
-          y: -20 - Math.random() * 200,
-          size: Math.random() * 14 + 12,
-          vy: Math.random() * 2.4 + 1.6,
-          vx: (Math.random() - 0.5) * 1.4,
-          rot: Math.random() * 0.6 - 0.3,
-          char: Math.random() > 0.3 ? "❤️" : "✨"
-        });
-      }
+    document.getElementById("toProposalBtn").addEventListener("click", () => {
+      playTone(740, 0.14, "triangle", 0.045);
+      proposalCard.classList.remove("hidden");
+      document.getElementById("proposalQuestion").textContent = CONFIG.question;
+      proposalCard.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+
+    const noBtn = document.getElementById("noBtn");
+    let noStep = 0;
+    function dodgeNo() {
+      noStep++;
+      noBtn.textContent = CONFIG.noTaunts[noStep % CONFIG.noTaunts.length];
+      playTone(220, 0.07, "sawtooth", 0.025);
+      const maxX = window.innerWidth - noBtn.offsetWidth - 18;
+      const maxY = window.innerHeight - noBtn.offsetHeight - 18;
+      noBtn.style.position = "fixed";
+      noBtn.style.zIndex = "80";
+      noBtn.style.left = `${Math.max(12, Math.random() * maxX)}px`;
+      noBtn.style.top = `${Math.max(12, Math.random() * maxY)}px`;
     }
 
-    function animate() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    noBtn.addEventListener("mouseenter", dodgeNo);
+    noBtn.addEventListener("touchstart", (e) => { e.preventDefault(); dodgeNo(); }, { passive: false });
 
-      for (const p of particles) {
-        p.y += p.vy;
-        if (p.y > canvas.height) {
-          p.y = -4;
-          p.x = Math.random() * canvas.width;
-        }
-        ctx.fillStyle = `rgba(255, 133, 162, ${p.a})`;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fill();
+    document.getElementById("yesBtn").addEventListener("click", () => {
+      noBtn.classList.add("hidden");
+      proposalCard.classList.add("hidden");
+      certCard.classList.remove("hidden");
+      certCard.classList.add("glitch");
+      document.getElementById("certTitle").textContent = CONFIG.certTitle;
+      document.getElementById("certBody").textContent = `${CONFIG.certBody} (${CONFIG.herName})`;
+      document.getElementById("bpmVal").textContent = "128 ♥";
+      fadeMusicTo(0.62, 1200);
+      playChord();
+      spawnBurst();
+      setTimeout(spawnBurst, 450);
+    });
+
+    document.getElementById("copyCertBtn").addEventListener("click", async () => {
+      const text = `${document.getElementById("certCode").textContent} — ${CONFIG.certTitle} (${CONFIG.herName})`;
+      try {
+        await navigator.clipboard.writeText(text);
+        document.getElementById("copyFeedback").textContent = "Comprovativo copiado!";
+      } catch {
+        document.getElementById("copyFeedback").textContent = text;
       }
-
-      for (let i = hearts.length - 1; i >= 0; i--) {
-        const h = hearts[i];
-        h.x += h.vx;
-        h.y += h.vy;
-        ctx.font = `${h.size}px serif`;
-        ctx.fillText(h.char, h.x, h.y);
-        if (h.y > canvas.height + 40) hearts.splice(i, 1);
-      }
-
-      requestAnimationFrame(animate);
-    }
-    animate();
+    });
   </script>
 </body>
 </html>
