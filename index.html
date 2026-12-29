@@ -395,37 +395,35 @@
 
   <script>
     const CONFIG = {
-      herName: "Júlia",
       heartWord: "AMO-TE",
-      dedication: "Para ti — o único bug que eu nunca quis corrigir.",
+      dedication: "O único bug que eu nunca quis corrigir.",
       question: "Queres namorar comigo?",
-      proposalSub: "Sem música de fundo, só a certeza de que eu quero dividir os próximos capítulos contigo.",
+      proposalSub: "Sem música de fundo, só a certeza de dividir os próximos capítulos.",
       memories: [
         {
           tag: "ARQUIVO 01",
           title: "O que eu mais admiro",
-          text: "A forma como transformas um dia comum numa memória que eu quero guardar para sempre."
+          text: "A forma como um dia comum vira uma memória que dá vontade de guardar para sempre."
         },
         {
           tag: "ARQUIVO 02",
           title: "O nosso futuro",
-          text: "Mais cafés, mais conversas de madrugada, mais risos sem motivo e sempre ao teu lado."
+          text: "Mais cafés, mais conversas de madrugada, mais risos sem motivo."
         },
         {
           tag: "ARQUIVO 03",
           title: "A verdade",
-          text: "Não fiz este site por código — fiz porque mereces sentir o quão importante és."
+          text: "Não é sobre código — é sobre querer estar por perto."
         }
       ],
       noTaunts: ["Não", "Erro 404: opção inválida", "Tenta de novo", "Sistema recusou", "Quase!"],
       certTitle: "Oficialmente namorados.",
-      certBody: "Pedido aceite com sucesso. A partir de agora, todas as rotas levam até ti."
+      certBody: "Pedido aceite com sucesso. A partir de agora, todas as rotas levam até aqui."
     };
 
     const clockEl = document.getElementById("clock");
     setInterval(() => { clockEl.textContent = new Date().toLocaleTimeString("pt-PT"); }, 1000);
 
-    // Efeitos sonoros leves (opcional, sem MP3)
     let audioCtx = null;
     let sfxOn = false;
     const sfxToggle = document.getElementById("sfxToggle");
@@ -465,10 +463,9 @@
       if (sfxOn) playTone(660, 0.12, "sine", 0.035);
     });
 
-    // Boot
     const bootLines = [
-      { text: `[auth] Destinatária verificada: ${CONFIG.herName}`, cls: "accent", pct: 30 },
-      { text: "> A carregar memórias, piadas internas e planos...", cls: "", pct: 65 },
+      { text: "> A carregar memórias, piadas internas e planos...", cls: "accent", pct: 45 },
+      { text: "> A preparar o pedido final...", cls: "", pct: 80 },
       { text: "[ok] Pacote pronto. Modo silencioso ativo.", cls: "ok", pct: 100 }
     ];
 
@@ -493,7 +490,6 @@
       }, 420 * (i + 1));
     });
 
-    // Fundo + explosão
     const fxCanvas = document.getElementById("fxCanvas");
     const fxCtx = fxCanvas.getContext("2d");
     let burstParticles = [];
@@ -527,7 +523,6 @@
       }
     }
 
-    // Coração em Canvas
     const heartCanvas = document.getElementById("heartCanvas");
     const hCtx = heartCanvas.getContext("2d");
     let heartActive = false;
@@ -684,7 +679,7 @@
       certCard.classList.remove("hidden");
       certCard.classList.add("glitch");
       document.getElementById("certTitle").textContent = CONFIG.certTitle;
-      document.getElementById("certBody").textContent = `${CONFIG.certBody} (${CONFIG.herName})`;
+      document.getElementById("certBody").textContent = CONFIG.certBody;
       document.getElementById("bpmVal").textContent = "128 ♥";
       playChord();
       spawnBurst();
@@ -692,7 +687,7 @@
     });
 
     document.getElementById("copyCertBtn").addEventListener("click", async () => {
-      const text = `${document.getElementById("certCode").textContent} — ${CONFIG.certTitle} (${CONFIG.herName})`;
+      const text = `${document.getElementById("certCode").textContent} — ${CONFIG.certTitle}`;
       try {
         await navigator.clipboard.writeText(text);
         document.getElementById("copyFeedback").textContent = "Comprovativo copiado!";
