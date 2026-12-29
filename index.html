@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-PT">
+<html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -19,10 +19,12 @@
       background: radial-gradient(circle at center, #1a0b14 0%, var(--bg) 70%);
       color: var(--text);
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      display: grid;
-      place-items: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
       overflow: hidden;
-      padding: 24px;
+      padding: 20px;
     }
 
     .terminal {
@@ -47,7 +49,7 @@
       background: var(--accent);
       color: #fff;
       border: none;
-      padding: 14px 28px;
+      padding: 13px 26px;
       font-family: inherit;
       font-size: 0.95rem;
       font-weight: 700;
@@ -64,8 +66,8 @@
     .stage {
       display: none;
       position: relative;
-      width: min(560px, 92vw);
-      height: min(520px, 75vh);
+      width: min(500px, 92vw);
+      height: min(440px, 60vh);
       margin: 0 auto;
     }
 
@@ -74,13 +76,66 @@
     .word {
       position: absolute;
       transform: translate(-50%, -50%);
-      font-size: clamp(10px, 1.9vw, 15px);
+      font-size: clamp(9px, 1.8vw, 14px);
       font-weight: 700;
       white-space: nowrap;
       color: var(--accent);
       text-shadow: 0 0 10px rgba(255, 42, 95, 0.65);
       opacity: 0;
       animation: popIn 0.45s ease forwards, pulse 2.2s ease-in-out infinite;
+    }
+
+    .question-box {
+      display: none;
+      text-align: center;
+      margin-top: 12px;
+      animation: fadeUp 0.6s ease forwards;
+      z-index: 10;
+    }
+
+    .question-box.active { display: block; }
+
+    .question-box h2 {
+      font-size: clamp(1.15rem, 3.5vw, 1.65rem);
+      color: #fff;
+      text-shadow: 0 0 16px rgba(255, 42, 95, 0.7);
+      margin-bottom: 18px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      align-items: center;
+      min-height: 52px;
+    }
+
+    #noBtn {
+      background: #27272a;
+      color: #d4d4d8;
+      box-shadow: none;
+      position: relative;
+    }
+
+    .final-msg {
+      display: none;
+      text-align: center;
+      margin-top: 12px;
+      animation: fadeUp 0.6s ease forwards;
+    }
+
+    .final-msg.active { display: block; }
+
+    .final-msg h2 {
+      color: var(--accent-soft);
+      font-size: clamp(1.2rem, 3.5vw, 1.7rem);
+      text-shadow: 0 0 18px rgba(255, 42, 95, 0.75);
+      margin-bottom: 8px;
+    }
+
+    .final-msg p {
+      color: #e4e4e7;
+      font-size: 0.95rem;
     }
 
     @keyframes popIn {
@@ -92,24 +147,46 @@
       0%, 100% { filter: brightness(1); }
       50%      { filter: brightness(1.35); }
     }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
   </style>
 </head>
 <body>
   <div class="terminal" id="intro">
     <div class="status">[system] Initializing heart.PROTOCOL_v2.0...</div>
-    <div class="sub">&gt; One encrypted package found for you.</div>
-    <button id="decryptBtn">Decrypt Message</button>
+    <div class="sub">&gt; Uma mensagem criptografada foi encontrada para você.</div>
+    <button id="decryptBtn">Descriptografar</button>
   </div>
 
   <div class="stage" id="stage" aria-label="Coração formado por mensagens"></div>
 
+  <div class="question-box" id="questionBox">
+    <h2>Quer namorar comigo?</h2>
+    <div class="actions">
+      <button id="yesBtn">Sim</button>
+      <button id="noBtn">Não</button>
+    </div>
+  </div>
+
+  <div class="final-msg" id="finalMsg">
+    <h2>[status] Pedido aceito ❤️</h2>
+    <p>&gt; Melhor atualização do sistema até hoje. Eu te amo!</p>
+  </div>
+
   <script>
-    const PHRASE = "Amo-te"; // Troca aqui para a frase que preferires
-    const TOTAL_POINTS = 260;
+    const PHRASE = "Eu te amo";
+    const TOTAL_POINTS = 220;
 
     const btn = document.getElementById("decryptBtn");
     const intro = document.getElementById("intro");
     const stage = document.getElementById("stage");
+    const questionBox = document.getElementById("questionBox");
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn = document.getElementById("noBtn");
+    const finalMsg = document.getElementById("finalMsg");
 
     function heartPoint(t) {
       const x = 16 * Math.pow(Math.sin(t), 3);
@@ -132,7 +209,6 @@
       const scale = Math.min(rect.width, rect.height) / 36;
 
       for (let i = 0; i < TOTAL_POINTS; i++) {
-        // Mistura contorno e preenchimento suave do coração
         const t = Math.random() * Math.PI * 2;
         const r = i < TOTAL_POINTS * 0.45 ? 1 : Math.sqrt(Math.random());
         const pt = heartPoint(t);
@@ -145,6 +221,33 @@
         el.style.animationDelay = `${i * 12}ms, ${i * 12 + 450}ms`;
         stage.appendChild(el);
       }
+
+      const showDelay = TOTAL_POINTS * 12 + 500;
+      setTimeout(() => {
+        questionBox.classList.add("active");
+      }, showDelay);
+    });
+
+    function moveNoButton() {
+      const maxX = window.innerWidth - noBtn.offsetWidth - 24;
+      const maxY = window.innerHeight - noBtn.offsetHeight - 24;
+      const randomX = Math.max(12, Math.floor(Math.random() * maxX));
+      const randomY = Math.max(12, Math.floor(Math.random() * maxY));
+      noBtn.style.position = "fixed";
+      noBtn.style.left = `${randomX}px`;
+      noBtn.style.top = `${randomY}px`;
+    }
+
+    noBtn.addEventListener("mouseenter", moveNoButton);
+    noBtn.addEventListener("touchstart", (e) => {
+      e.preventDefault();
+      moveNoButton();
+    }, { passive: false });
+
+    yesBtn.addEventListener("click", () => {
+      questionBox.classList.remove("active");
+      noBtn.style.display = "none";
+      finalMsg.classList.add("active");
     });
   </script>
 </body>
